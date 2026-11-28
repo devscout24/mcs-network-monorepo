@@ -14,7 +14,7 @@ class AdminUserWebController extends Controller
 {
     public function index(): View
     {
-        $admins = User::whereIn('role', ['admin', 'superadmin'])
+        $admins = User::whereIn('role', ['admin', 'super_admin'])
             ->orderByDesc('created_at')
             ->get();
 
@@ -26,7 +26,7 @@ class AdminUserWebController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['admin', 'superadmin'])],
+            'role' => ['required', Rule::in(['admin', 'super_admin'])],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -43,7 +43,7 @@ class AdminUserWebController extends Controller
 
     public function toggleActive(int $id, Request $request): RedirectResponse
     {
-        $user = User::whereIn('role', ['admin', 'superadmin'])->findOrFail($id);
+        $user = User::whereIn('role', ['admin', 'super_admin'])->findOrFail($id);
 
         if ($user->id === $request->user()->id) {
             return back()->with('error', 'You cannot deactivate your own active account.');
@@ -56,7 +56,7 @@ class AdminUserWebController extends Controller
 
     public function destroy(int $id, Request $request): RedirectResponse
     {
-        $user = User::whereIn('role', ['admin', 'superadmin'])->findOrFail($id);
+        $user = User::whereIn('role', ['admin', 'super_admin'])->findOrFail($id);
 
         if ($user->id === $request->user()->id) {
             return back()->with('error', 'You cannot delete your own active account.');

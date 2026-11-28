@@ -51,6 +51,8 @@ class Phase1VerificationTest extends TestCase
     {
         Mail::fake();
 
+        $engineer = \App\Models\Engineer::firstOrFail();
+
         $booking = Booking::create([
             'reference' => 'MCS-TEST-DUAL-1',
             'customer_name' => 'Charlie Dual',
@@ -64,7 +66,7 @@ class Phase1VerificationTest extends TestCase
             'deposit_amount' => 260.00,
             'status' => 'pending',
             'payment_status' => 'pending',
-            'notes' => '[REF:eng=1:flyer=1]',
+            'notes' => "[REF:eng={$engineer->id}:flyer=1]",
             'stripe_payment_intent_id' => 'pi_test_dual_intent_1',
         ]);
 

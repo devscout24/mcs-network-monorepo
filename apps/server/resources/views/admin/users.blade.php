@@ -39,7 +39,7 @@
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Role</label>
                 <select name="role" required class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-                    <option value="superadmin" {{ old('role') === 'superadmin' ? 'selected' : '' }}>Super Admin</option>
+                    <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
                     <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                 </select>
             </div>
@@ -89,7 +89,7 @@
                                 <div class="text-[11px] text-slate-400 font-mono">{{ $adminUser->email }}</div>
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $adminUser->role === 'superadmin' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/15 text-blue-400 border border-blue-500/30' }}">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $adminUser->role === 'super_admin' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-blue-500/15 text-blue-400 border border-blue-500/30' }}">
                                     {{ $adminUser->role }}
                                 </span>
                             </td>

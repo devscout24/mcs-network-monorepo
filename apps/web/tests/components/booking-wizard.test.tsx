@@ -7,6 +7,7 @@
 import { describe, it, expect, mock, beforeEach, afterEach } from "bun:test";
 import React from "react";
 import { renderComponent, cleanupDom, fireClick } from "../dom-helper";
+import { BOOKING_SERVICES } from "@/constants/booking";
 
 // Mock next/navigation
 let currentSearchParams = new URLSearchParams("");
@@ -60,6 +61,14 @@ const mockVerifyCheckoutSession = mock(async (sessionId?: string, ref?: string) 
 
 mock.module("@/lib/api/services/booking.service", () => ({
   bookingService: {
+    getBookingServices: mock(async () => BOOKING_SERVICES),
+    lookupPostcode: mock(async (_postcode: string) => ({
+      postcode: "G40 2AA",
+      town: "Glasgow City",
+      county: "Scotland",
+      country: "Scotland",
+      addresses: [],
+    })),
     checkAvailability: mockCheckAvailability,
     verifyCheckoutSession: mockVerifyCheckoutSession,
     createBooking: mock(async () => ({
@@ -78,7 +87,6 @@ mock.module("@/lib/api/services/booking.service", () => ({
 
 // Import component under test after mocks
 import { BookingWizard } from "@/components/booking/booking-wizard";
-import { BOOKING_SERVICES } from "@/constants/booking";
 
 describe("BookingWizard Component Tests", () => {
   beforeEach(() => {
