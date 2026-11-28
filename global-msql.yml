@@ -1,0 +1,43 @@
+# ==============================================================================
+# Global Shared MySQL Server (Docker Compose)
+# Reusable across ANY local project on this machine!
+#
+# Connection details for any project:
+#   Host:     127.0.0.1
+#   Port:     3306
+#   Username: root
+#   Password: root
+#
+# Create a new database for another project anytime:
+#   docker exec -i global-msql mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS my_other_app;"
+# ==============================================================================
+
+name: global-msql
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: global-msql
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: mcs_network
+    command:
+      - --bind-address=127.0.0.1
+      - --port=3306
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - global_msql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "3306", "-uroot", "-proot", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  global_msql_data:
+    name: global_msql_data

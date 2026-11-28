@@ -127,6 +127,9 @@ jobs:
 
       - name: Run PHPUnit test suite
         run: php artisan test --colors=never
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
 
   # ------------------------------------------------------------------------
   # Stage 1B: Frontend — Nx Type Check, Unit Tests & Next.js 16 Build
