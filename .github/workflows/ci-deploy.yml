@@ -187,7 +187,12 @@ jobs:
 
     environment:
       name: production-backend
-      url: https://admin.mcsnetwork.co.uk
+      url: ${{ vars.BACKEND_SITE_URL || 'https://admin.mcsnetwork.co.uk' }}
+
+    env:
+      VPS_HOST: ${{ vars.BACKEND_VPS_HOST || vars.VPS_HOST || '191.215.41.7' }}
+      SSH_USER: ${{ vars.BACKEND_SSH_USER || 'network-admin' }}
+      TARGET_DIR: ${{ vars.BACKEND_TARGET_DIR || '/home/network-admin/htdocs/admin.mcsnetwork.co.uk' }}
 
     steps:
       - name: Checkout repository
@@ -209,7 +214,7 @@ jobs:
           if [ -n "$KNOWN_HOSTS" ]; then
             printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
-            ssh-keyscan -H 191.215.41.7 >> ~/.ssh/known_hosts 2>/dev/null || true
+            ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
           fi
           chmod 644 ~/.ssh/known_hosts
 
@@ -226,13 +231,13 @@ jobs:
             --exclude='/.git/' \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             apps/server/ \
-            network-admin@191.215.41.7:/home/network-admin/htdocs/admin.mcsnetwork.co.uk/
+            "${SSH_USER}@${VPS_HOST}:${TARGET_DIR}/"
 
       - name: Execute Backend Production Deploy Script via SSH
         run: |
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            network-admin@191.215.41.7 \
-            "DEPLOY_BRANCH=${GITHUB_REF_NAME} DEPLOY_SYNCED=true bash -se" < apps/server/.deploy/deploy.sh
+            "${SSH_USER}@${VPS_HOST}" \
+            "DEPLOY_BRANCH=${GITHUB_REF_NAME} DEPLOY_SYNCED=true TARGET_DIR='${TARGET_DIR}' bash -se" < apps/server/.deploy/deploy.sh
 
       - name: Cleanup SSH key
         if: always()
@@ -251,7 +256,14 @@ jobs:
 
     environment:
       name: production-frontend
-      url: https://mcsnetwork.co.uk
+      url: ${{ vars.FRONTEND_SITE_URL || 'https://mcsnetwork.co.uk' }}
+
+    env:
+      VPS_HOST: ${{ vars.FRONTEND_VPS_HOST || vars.VPS_HOST || '191.215.41.7' }}
+      SSH_USER: ${{ vars.FRONTEND_SSH_USER || 'mcsnetwork-frontend' }}
+      TARGET_DIR: ${{ vars.FRONTEND_TARGET_DIR || '/home/mcsnetwork/htdocs/mcsnetwork.co.uk' }}
+      PM2_PROCESS: ${{ vars.FRONTEND_PM2_PROCESS || 'mcs-network-frontend' }}
+      PM2_HOME: ${{ vars.FRONTEND_PM2_HOME || '/home/mcsnetwork/.pm2' }}
 
     steps:
       - name: Checkout repository
@@ -273,7 +285,7 @@ jobs:
           if [ -n "$KNOWN_HOSTS" ]; then
             printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
-            ssh-keyscan -H 191.215.41.7 >> ~/.ssh/known_hosts 2>/dev/null || true
+            ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
           fi
           chmod 644 ~/.ssh/known_hosts
 
@@ -303,15 +315,15 @@ jobs:
             --exclude='*' \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
             ./ \
-            mcsnetwork-frontend@191.215.41.7:/home/mcsnetwork/htdocs/mcsnetwork.co.uk/
+            "${SSH_USER}@${VPS_HOST}:${TARGET_DIR}/"
 
       - name: Execute Frontend Production Deploy Script via SSH
         env:
           PROD_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || vars.NEXT_PUBLIC_API_URL || 'https://admin.mcsnetwork.co.uk/api' }}
         run: |
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
-            mcsnetwork-frontend@191.215.41.7 \
-            "DEPLOY_BRANCH=${GITHUB_REF_NAME} DEPLOY_SYNCED=true PM2_PROCESS=mcs-network-frontend PM2_HOME=/home/mcsnetwork/.pm2 NEXT_PUBLIC_API_URL='${PROD_API_URL}' bash -se" < apps/web/.deploy/deploy.sh
+            "${SSH_USER}@${VPS_HOST}" \
+            "DEPLOY_BRANCH=${GITHUB_REF_NAME} DEPLOY_SYNCED=true TARGET_DIR='${TARGET_DIR}' PM2_PROCESS='${PM2_PROCESS}' PM2_HOME='${PM2_HOME}' NEXT_PUBLIC_API_URL='${PROD_API_URL}' bash -se" < apps/web/.deploy/deploy.sh
 
       - name: Cleanup SSH key
         if: always()
