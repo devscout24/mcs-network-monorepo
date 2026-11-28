@@ -1,0 +1,3 @@
+{
+  "extends": "@mcs-network-monoripo/config/tsconfig.base.json"
+}

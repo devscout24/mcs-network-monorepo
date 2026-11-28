@@ -1,0 +1,44 @@
+{
+  "name": "mcs-network-monoripo",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "dotenv": "^17.4.2",
+      "zod": "^4.6.5",
+      "@types/bun": "^1.4.2"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently --kill-others \"nx run web --target=dev\" \"bash scripts/native/task-1.sh\"",
+    "build": "nx run-many -t build",
+    "check-types": "nx run-many -t check-types",
+    "dev:web": "nx run web --target=dev",
+    "dev:server": "bash scripts/native/task-1.sh",
+    "setup:server": "bash scripts/native/task-2.sh",
+    "check:server": "bash scripts/native/task-3.sh",
+    "test:server": "bash scripts/native/task-4.sh",
+    "setup:part:backend:php:laravel": "bash scripts/native/task-2.sh",
+    "dev:part:backend:php:laravel": "bash scripts/native/task-1.sh",
+    "check:part:backend:php:laravel": "bash scripts/native/task-3.sh",
+    "test:part:backend:php:laravel": "bash scripts/native/task-4.sh",
+    "test": "bun run --filter web test"
+  },
+  "dependencies": {
+    "@mcs-network-monoripo/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@mcs-network-monoripo/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "concurrently": "^9.2.1",
+    "nx": "^23.2.1",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "bun@1.4.5"
+}
