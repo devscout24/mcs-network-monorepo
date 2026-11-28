@@ -29,11 +29,15 @@ if [ "$DB_CONN" = "sqlite" ]; then
       echo "🗄️  [server] Initializing and seeding SQLite database..."
       php artisan migrate --seed --force --no-interaction
     fi
+    echo "🚀 [server] Laravel API & Super Admin running on http://127.0.0.1:8000"
+    exec php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
   else
-    echo "⚠️  [server] PHP SQLite driver (php-sqlite) is not installed yet."
-    echo "   Run 'sudo pacman -S php-sqlite php-gd' and restart 'bun run dev' to enable full database & admin login."
-    exec env SESSION_DRIVER=file CACHE_STORE=file php artisan serve --host=127.0.0.1 --port=8000
+    echo "⚠️  [server] Missing CachyOS/Arch SQLite PHP package (php-sqlite)."
+    echo "   Install it with:  sudo pacman -S php-sqlite php-gd"
+    echo "🚀 [server] Starting in stateless mode on http://127.0.0.1:8000 (install php-sqlite for DB & Admin)..."
+    exec env SESSION_DRIVER=file CACHE_STORE=file php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
   fi
 fi
 
-exec php artisan serve --host=127.0.0.1 --port=8000
+echo "🚀 [server] Laravel API & Super Admin running on http://127.0.0.1:8000"
+exec php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
