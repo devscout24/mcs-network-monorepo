@@ -1,6 +1,11 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "analytics": false,
+  "tui": {
+    "enabled": true,
+    "autoExit": 3,
+    "suppressHints": false
+  },
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "production": [
@@ -30,7 +35,8 @@
       "cache": true
     },
     "dev": {
-      "cache": false
+      "cache": false,
+      "continuous": true
     }
   }
 }

@@ -6,39 +6,36 @@
   "targets": {
     "dev": {
       "executor": "nx:run-commands",
+      "continuous": true,
       "options": {
-        "cwd": "apps/server",
-        "command": "php artisan serve --host=127.0.0.1 --port=8000"
+        "command": "bash scripts/native/task-1.sh"
       },
       "cache": false
     },
     "setup": {
       "executor": "nx:run-commands",
       "options": {
-        "cwd": "apps/server",
-        "command": "composer install --no-interaction && php -r \"file_exists('.env') || copy('.env.example', '.env');\" && php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\" && php artisan key:generate --ansi && php artisan migrate --seed --force --no-interaction"
+        "command": "bash scripts/native/task-2.sh"
       },
       "cache": false
     },
     "check": {
       "executor": "nx:run-commands",
       "options": {
-        "cwd": "apps/server",
-        "command": "composer validate && php bin/check.php"
+        "command": "bash scripts/native/task-3.sh"
       }
     },
     "analyse": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/server",
-        "command": "vendor/bin/phpstan analyse"
+        "command": "source ../../scripts/native/php-env.sh && vendor/bin/phpstan analyse"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "cwd": "apps/server",
-        "command": "php artisan test --colors=never"
+        "command": "bash scripts/native/task-4.sh"
       }
     },
     "test-collection": {
