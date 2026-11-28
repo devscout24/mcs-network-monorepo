@@ -21,6 +21,9 @@ if ! grep -q '^APP_KEY=base64:' .env 2>/dev/null; then
   php artisan key:generate --ansi
 fi
 
+# Ensure public/storage symlink exists locally for media assets
+php artisan storage:link --quiet 2>/dev/null || true
+
 DB_CONN="$(grep -E '^DB_CONNECTION=' .env | cut -d= -f2 | tr -d ' "\r' || echo sqlite)"
 if [ "$DB_CONN" = "sqlite" ]; then
   if php -m | grep -iq '^pdo_sqlite$'; then
@@ -30,14 +33,17 @@ if [ "$DB_CONN" = "sqlite" ]; then
       php artisan migrate --seed --force --no-interaction
     fi
     echo "🚀 [server] Laravel API & Super Admin running on http://127.0.0.1:8000"
-    exec php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+    cd public
+    exec php -d variables_order=EGPCS -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
   else
     echo "⚠️  [server] Missing CachyOS/Arch SQLite PHP package (php-sqlite)."
     echo "   Install it with:  sudo pacman -S php-sqlite php-gd"
     echo "🚀 [server] Starting in stateless mode on http://127.0.0.1:8000 (install php-sqlite for DB & Admin)..."
-    exec env SESSION_DRIVER=file CACHE_STORE=file php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+    cd public
+    exec env SESSION_DRIVER=file CACHE_STORE=file php -d variables_order=EGPCS -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
   fi
 fi
 
 echo "🚀 [server] Laravel API & Super Admin running on http://127.0.0.1:8000"
-exec php -d variables_order=EGPCS -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+cd public
+exec php -d variables_order=EGPCS -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
