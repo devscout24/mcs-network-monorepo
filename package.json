@@ -41,7 +41,13 @@
     "test:part:backend:php:laravel": "bash scripts/native/task-4.sh",
     "test": "bun run --filter web test",
     "test:web": "bun run --filter web test",
-    "test:e2e": "bun run --cwd apps/web test:e2e"
+    "test:e2e": "bun run --cwd packages/e2e test",
+    "test:e2e:desktop": "bun run --cwd packages/e2e test:desktop",
+    "test:e2e:mobile": "bun run --cwd packages/e2e test:mobile",
+    "test:e2e:api": "bun run --cwd packages/e2e test:api",
+    "test:e2e:headed": "bun run --cwd packages/e2e test:headed",
+    "test:e2e:ui": "bun run --cwd packages/e2e test:ui",
+    "test:e2e:report": "bun run --cwd packages/e2e report"
   },
   "dependencies": {
     "@mcs-network-monoripo/env": "workspace:*",

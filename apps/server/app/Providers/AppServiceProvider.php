@@ -39,16 +39,18 @@ class AppServiceProvider extends ServiceProvider
         // Prevent N+1 queries by throwing exceptions on lazy loading in development/testing
         Model::preventLazyLoading(!app()->isProduction());
 
-        // Brute-force protection for authentication endpoints (6 attempts/min per IP)
+        // Brute-force protection for authentication endpoints (strict 6/min in production)
         RateLimiter::for('auth', function (Request $request) {
-            return Limit::perMinute(6)->by($request->ip());
+            return app()->isProduction()
+                ? Limit::perMinute(6)->by($request->ip())
+                : Limit::perMinute(60)->by($request->ip());
         });
 
         // Abuse protection for public submission endpoints (contact, bookings, newsletter, reviews)
         RateLimiter::for('public-write', function (Request $request) {
-            return app()->runningUnitTests()
-                ? Limit::perMinute(120)->by($request->ip())
-                : Limit::perMinute(15)->by($request->ip());
+            return app()->isProduction()
+                ? Limit::perMinute(15)->by($request->ip())
+                : Limit::perMinute(120)->by($request->ip());
         });
 
         // Large/chunked media uploads: generous, keyed per user
@@ -58,9 +60,9 @@ class AppServiceProvider extends ServiceProvider
 
         // General rate limiter for authenticated engineer and admin API groups
         RateLimiter::for('api-general', function (Request $request) {
-            return app()->runningUnitTests()
-                ? Limit::perMinute(300)->by($request->user()?->id ?: $request->ip())
-                : Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return app()->isProduction()
+                ? Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())
+                : Limit::perMinute(300)->by($request->user()?->id ?: $request->ip());
         });
     }
 }

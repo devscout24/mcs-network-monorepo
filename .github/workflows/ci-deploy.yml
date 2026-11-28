@@ -175,12 +175,99 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || vars.NEXT_PUBLIC_API_URL || 'https://admin.mcsnetwork.co.uk/api' }}
 
   # ------------------------------------------------------------------------
+  # Stage 1C: Fullstack Playwright E2E Gate (packages/e2e)
+  # Boots real Laravel 12 (seeded SQLite) + Next.js 16 and runs all 10 suites
+  # ------------------------------------------------------------------------
+  e2e-fullstack:
+    name: Fullstack Playwright E2E Suite (packages/e2e)
+    runs-on: ubuntu-latest
+    needs: [changes, test-backend, build-frontend]
+    if: |
+      always() &&
+      (needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true') &&
+      (needs.test-backend.result == 'success' || needs.test-backend.result == 'skipped') &&
+      (needs.build-frontend.result == 'success' || needs.build-frontend.result == 'skipped')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo, pdo_sqlite, sqlite3, xml, curl, zip, bcmath, gd, iconv
+          coverage: none
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: apps/server/vendor
+          key: composer-${{ hashFiles('apps/server/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            apps/web/node_modules
+            packages/env/node_modules
+            packages/config/node_modules
+            packages/e2e/node_modules
+          key: bun-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-
+
+      - name: Install backend & workspace dependencies
+        run: |
+          (cd apps/server && composer install --prefer-dist --no-interaction --no-progress)
+          bun install --frozen-lockfile
+
+      - name: Prepare seeded Laravel E2E SQLite database
+        working-directory: apps/server
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
+          sed -i 's/^DB_DATABASE=.*/# DB_DATABASE=/' .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan migrate --seed --force --no-interaction
+          php artisan storage:link || true
+
+      - name: Install Playwright Chromium browser
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run Fullstack Playwright E2E Suite
+        run: bun run test:e2e
+        env:
+          PLAYWRIGHT_USE_BUNDLED: "true"
+          E2E_WEB_URL: "http://localhost:3000"
+          E2E_API_URL: "http://127.0.0.1:8000"
+          NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000/api"
+          REVALIDATE_SECRET: "mcs-network-revalidate-secret"
+
+      - name: Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report
+          path: |
+            packages/e2e/playwright-report/
+            packages/e2e/test-results/
+          retention-days: 14
+
+  # ------------------------------------------------------------------------
   # Stage 2A: Deploy Backend to CloudPanel VPS (admin.mcsnetwork.co.uk)
   # ------------------------------------------------------------------------
   deploy-backend:
     name: Deploy Backend to Production
     runs-on: ubuntu-latest
-    needs: [changes, test-backend]
+    needs: [changes, test-backend, e2e-fullstack]
     if: |
       needs.changes.outputs.backend == 'true' &&
       ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch')
@@ -249,7 +336,7 @@ jobs:
   deploy-frontend:
     name: Deploy Frontend to Production
     runs-on: ubuntu-latest
-    needs: [changes, build-frontend]
+    needs: [changes, build-frontend, e2e-fullstack]
     if: |
       needs.changes.outputs.frontend == 'true' &&
       ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch')
@@ -299,6 +386,9 @@ jobs:
             --include='/tsconfig.json' \
             --include='/ecosystem.config.cjs' \
             --include='/packages/' \
+            --exclude='playwright-report/' \
+            --exclude='test-results/' \
+            --exclude='packages/e2e/.auth/' \
             --include='/packages/***' \
             --include='/apps/' \
             --include='/apps/web/' \

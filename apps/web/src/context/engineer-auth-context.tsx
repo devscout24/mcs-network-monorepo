@@ -88,14 +88,17 @@ export function EngineerAuthProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [user, setUser] = useState<EngineerAuthUser | null>(() => getCachedUser());
-  const [token, setToken] = useState<string | null>(() => getEngineerToken() || null);
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    const activeToken = getEngineerToken();
-    const cached = getCachedUser();
-    return !activeToken || !cached;
-  });
+  const [user, setUser] = useState<EngineerAuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const cachedUser = getCachedUser();
+    const activeToken = getEngineerToken() || null;
+    if (cachedUser) setUser(cachedUser);
+    if (activeToken) setToken(activeToken);
+    if (cachedUser && activeToken) setIsLoading(false);
+  }, []);
 
   const profile = useMemo(() => {
     return user ? mapUserToEngineerProfile(user) : null;

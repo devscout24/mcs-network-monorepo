@@ -52,7 +52,13 @@ class DynamicSettingsServiceProvider extends ServiceProvider
 
         $updates = [];
 
-        if (!empty($mailer)) {
+        // In local/testing environments, keep .env mailer (e.g. 'log'/'array') when SMTP credentials are still unconfigured placeholders
+        $isUnconfiguredPlaceholderSmtp = $mailer === 'smtp'
+            && empty($username)
+            && empty($password)
+            && in_array($host, [null, '', 'smtp.mailgun.org', '127.0.0.1'], true);
+
+        if (!empty($mailer) && !($isUnconfiguredPlaceholderSmtp && !app()->isProduction())) {
             $updates['mail.default'] = $mailer;
         }
 
@@ -73,8 +79,13 @@ class DynamicSettingsServiceProvider extends ServiceProvider
         }
 
         if (!empty($encryption)) {
-            $updates['mail.mailers.smtp.encryption'] = $encryption === 'none' ? null : $encryption;
-            $updates['mail.mailers.smtp.scheme'] = $encryption === 'none' ? null : $encryption;
+            $normalized = strtolower(trim((string) $encryption));
+            $updates['mail.mailers.smtp.encryption'] = $normalized === 'none' ? null : $normalized;
+            $updates['mail.mailers.smtp.scheme'] = match ($normalized) {
+                'ssl', 'smtps' => 'smtps',
+                'tls', 'starttls', 'smtp' => 'smtp',
+                default => null,
+            };
         }
 
         if (!empty($fromAddress)) {

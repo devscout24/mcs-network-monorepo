@@ -5,6 +5,7 @@ packages/*/node_modules
 apps/server/vendor
 .pnp
 .pnp.js
+.nx
 
 # Build outputs
 dist
@@ -47,6 +48,9 @@ playwright-report
 test-results
 apps/web/playwright-report
 apps/web/test-results
+packages/e2e/playwright-report
+packages/e2e/test-results
+packages/e2e/.auth
 
 # IDEs and editors
 .vscode/*
