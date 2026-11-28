@@ -36,6 +36,7 @@ apps/server/database/*.sqlite-shm
 apps/server/database/*.sqlite-wal
 apps/server/storage/*.key
 apps/server/storage/pail
+apps/server/storage/framework/php-conf.d
 apps/server/.phpunit.result.cache
 apps/server/.phpunit.cache
 
