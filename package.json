@@ -14,7 +14,7 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail -n web,server -c cyan,green \"nx run web --target=dev\" \"bash scripts/native/task-1.sh\"",
+    "dev": "concurrently --kill-others-on-fail -n web,server -c cyan,green \"nx run web:dev\" \"bash scripts/native/task-1.sh\"",
     "build": "nx run-many -t build",
     "build:web": "nx run web:build",
     "start": "bun run --cwd apps/web start",
@@ -24,7 +24,7 @@
     "lint:web": "nx run web:lint",
     "format": "bun run --cwd apps/web format",
     "format:check": "bun run --cwd apps/web format:check",
-    "dev:web": "nx run web --target=dev",
+    "dev:web": "nx run web:dev",
     "dev:server": "bash scripts/native/task-1.sh",
     "setup:server": "bash scripts/native/task-2.sh",
     "check:server": "bash scripts/native/task-3.sh",
