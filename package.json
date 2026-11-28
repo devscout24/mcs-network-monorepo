@@ -16,17 +16,27 @@
   "scripts": {
     "dev": "concurrently --kill-others \"nx run web --target=dev\" \"bash scripts/native/task-1.sh\"",
     "build": "nx run-many -t build",
+    "build:web": "nx run web:build",
+    "start": "bun run --cwd apps/web start",
+    "start:web": "bun run --cwd apps/web start",
     "check-types": "nx run-many -t check-types",
+    "lint": "nx run-many -t lint",
+    "lint:web": "nx run web:lint",
+    "format": "bun run --cwd apps/web format",
+    "format:check": "bun run --cwd apps/web format:check",
     "dev:web": "nx run web --target=dev",
     "dev:server": "bash scripts/native/task-1.sh",
     "setup:server": "bash scripts/native/task-2.sh",
     "check:server": "bash scripts/native/task-3.sh",
     "test:server": "bash scripts/native/task-4.sh",
+    "test:server:collection": "bun apps/server/scripts/test_api_collection.mjs",
     "setup:part:backend:php:laravel": "bash scripts/native/task-2.sh",
     "dev:part:backend:php:laravel": "bash scripts/native/task-1.sh",
     "check:part:backend:php:laravel": "bash scripts/native/task-3.sh",
     "test:part:backend:php:laravel": "bash scripts/native/task-4.sh",
-    "test": "bun run --filter web test"
+    "test": "bun run --filter web test",
+    "test:web": "bun run --filter web test",
+    "test:e2e": "bun run --cwd apps/web test:e2e"
   },
   "dependencies": {
     "@mcs-network-monoripo/env": "workspace:*",
@@ -38,7 +48,15 @@
     "@types/bun": "catalog:",
     "concurrently": "^9.2.1",
     "nx": "^23.2.1",
-    "typescript": "^6.0.3"
+    "typescript": "^5"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }

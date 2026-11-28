@@ -1,0 +1,2753 @@
+{
+    "info": {
+        "name": "MCS Network API",
+        "_postman_id": "mcs-network-api-v3",
+        "description": "Complete, production-ready Postman Collection for MCS Network (UK Mobile Caravan & Motorhome Servicing Marketplace).\n\nIncludes 100% of public, booking, engineer portal, CMS page management, no-code repeater library, and super admin operations with automatic token extraction and real sample payloads.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://127.0.0.1:8000/api",
+            "type": "string"
+        },
+        {
+            "key": "adminEmail",
+            "value": "admin@mcsnetwork.co.uk",
+            "type": "string"
+        },
+        {
+            "key": "adminPassword",
+            "value": "Password123!",
+            "type": "string"
+        },
+        {
+            "key": "adminToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "engineerEmail",
+            "value": "tom@mcsnetwork.co.uk",
+            "type": "string"
+        },
+        {
+            "key": "engineerPassword",
+            "value": "Password123!",
+            "type": "string"
+        },
+        {
+            "key": "engineerToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "bookingReference",
+            "value": "MCS-2026-OXOH1",
+            "type": "string"
+        },
+        {
+            "key": "serviceSlug",
+            "value": "habitation-checks",
+            "type": "string"
+        },
+        {
+            "key": "engineerSlug",
+            "value": "tom-mitchell",
+            "type": "string"
+        },
+        {
+            "key": "articleSlug",
+            "value": "why-annual-habitation-checks-are-critical",
+            "type": "string"
+        },
+        {
+            "key": "pageSlug",
+            "value": "home",
+            "type": "string"
+        },
+        {
+            "key": "sectionKey",
+            "value": "hero",
+            "type": "string"
+        },
+        {
+            "key": "repeaterKey",
+            "value": "trust_badges",
+            "type": "string"
+        },
+        {
+            "key": "repeaterItemId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "jobId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "applicationId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "serviceId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "payoutId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "categoryId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "articleId",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "contactId",
+            "value": "1",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "00. Health & Documentation",
+            "item": [
+                {
+                    "name": "Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/health",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "health"
+                            ]
+                        },
+                        "description": "Verify API status and environment"
+                    }
+                },
+                {
+                    "name": "Health Check (Alias)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/health-check",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "health-check"
+                            ]
+                        },
+                        "description": "Alias route for system health"
+                    }
+                },
+                {
+                    "name": "OpenAPI Specification JSON",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/docs.json",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "docs.json"
+                            ]
+                        },
+                        "description": "Raw OpenAPI 3.0 JSON specification"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "01. Public Catalog & Content",
+            "item": [
+                {
+                    "name": "List All Services",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/services",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "services"
+                            ]
+                        },
+                        "description": "Get all active servicing offerings with checklist counts"
+                    }
+                },
+                {
+                    "name": "Get Service Detail by Slug",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/services/{{serviceSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "services",
+                                "{{serviceSlug}}"
+                            ]
+                        },
+                        "description": "Get single service with checklist templates"
+                    }
+                },
+                {
+                    "name": "List News Articles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/news",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "news"
+                            ]
+                        },
+                        "description": "Published news articles with pagination"
+                    }
+                },
+                {
+                    "name": "List News Categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/news/categories",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "news",
+                                "categories"
+                            ]
+                        },
+                        "description": "All active news categories"
+                    }
+                },
+                {
+                    "name": "Get Featured News Articles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/news/featured",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "news",
+                                "featured"
+                            ]
+                        },
+                        "description": "Featured articles for homepage showcase"
+                    }
+                },
+                {
+                    "name": "Get News Article Detail by Slug",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/news/{{articleSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "news",
+                                "{{articleSlug}}"
+                            ]
+                        },
+                        "description": "Single article by slug"
+                    }
+                },
+                {
+                    "name": "Submit Contact Inquiry",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/contact",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contact"
+                            ]
+                        },
+                        "description": "Customer contact form submission",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Marcus Vance\",\n    \"email\": \"marcus@example.com\",\n    \"phone\": \"07700 900077\",\n    \"subject\": \"Habitation Check Availability in Yorkshire\",\n    \"message\": \"Hello, I have an Elddis Crusader 2021 and need a full habitation check before next weekend.\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Subscribe to Newsletter",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/newsletter/subscribe",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "newsletter",
+                                "subscribe"
+                            ]
+                        },
+                        "description": "Add email to customer newsletter list",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"caravan.enthusiast@example.co.uk\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Submit Engineer Partnership Application",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineers/apply",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineers",
+                                "apply"
+                            ]
+                        },
+                        "description": "Independent engineer onboarding application",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"James Campbell\",\n    \"email\": \"james.campbell@engineer-services.co.uk\",\n    \"phone\": \"07890 123456\",\n    \"postcode\": \"YO1 7AA\",\n    \"experience_years\": 8,\n    \"qualifications\": [\n        \"Gas Safe Registered\",\n        \"ACOPS Certified\",\n        \"City & Guilds Caravan Servicing\"\n    ],\n    \"cover_note\": \"Independent mobile engineer with 8 years experience covering York and surrounding North Yorkshire areas.\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Public Engineer Profile by Slug",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineers/{{engineerSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineers",
+                                "{{engineerSlug}}"
+                            ]
+                        },
+                        "description": "Public facing engineer profile with rating and coverage"
+                    }
+                },
+                {
+                    "name": "Get Public Engineer Profile (Alias)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineers/{{engineerSlug}}/public-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineers",
+                                "{{engineerSlug}}",
+                                "public-profile"
+                            ]
+                        },
+                        "description": "Alias route for public engineer profile"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "02. Customer Booking Engine",
+            "item": [
+                {
+                    "name": "Check Availability & Coverage",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/booking/check-availability",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "booking",
+                                "check-availability"
+                            ]
+                        },
+                        "description": "Check engineer coverage and time slots",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"postcode\": \"LS1 1AA\",\n    \"date\": \"2026-10-15\",\n    \"service_ids\": [\n        1\n    ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Check Availability (Root Alias)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/check-availability",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "check-availability"
+                            ]
+                        },
+                        "description": "Root check availability alias",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"postcode\": \"LS1 1AA\",\n    \"date\": \"2026-10-15\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Create Booking (Pre-Auth Payment Hold)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings"
+                            ]
+                        },
+                        "description": "Creates booking and initializes Stripe manual pre-auth hold",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"service_ids\": [\n        1\n    ],\n    \"preferred_date\": \"2026-10-20\",\n    \"preferred_time_slot\": \"Morning (08:00 - 12:00)\",\n    \"customer_name\": \"Eleanor Hughes\",\n    \"customer_email\": \"eleanor.hughes@example.com\",\n    \"customer_phone\": \"07700 900543\",\n    \"address_line1\": \"42 Meadow Lane\",\n    \"city\": \"Leeds\",\n    \"postcode\": \"LS1 1AA\",\n    \"vehicle_type\": \"motorhome\",\n    \"vehicle_make\": \"Swift\",\n    \"vehicle_model\": \"Kon-tiki 649\",\n    \"vehicle_year\": 2021,\n    \"vehicle_registration\": \"EH21 MTR\",\n    \"location_type\": \"home\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Confirm Booking Draft",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/booking/confirm",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "booking",
+                                "confirm"
+                            ]
+                        },
+                        "description": "Confirms draft booking",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"booking_reference\": \"{{bookingReference}}\",\n    \"payment_intent_id\": \"pi_test_authorized_hold_123\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Booking Status by Reference",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings/{{bookingReference}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "{{bookingReference}}"
+                            ]
+                        },
+                        "description": "Customer booking tracking"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "03. Customer Reviews",
+            "item": [
+                {
+                    "name": "Verify Review Token",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/reviews/verify/sample-token-123",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "reviews",
+                                "verify",
+                                "sample-token-123"
+                            ]
+                        },
+                        "description": "Verifies cryptographic review token"
+                    }
+                },
+                {
+                    "name": "Submit Customer Review",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/reviews/submit",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "reviews",
+                                "submit"
+                            ]
+                        },
+                        "description": "Submits customer review",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"token\": \"sample-token-123\",\n    \"rating\": 5,\n    \"comment\": \"Tom arrived right on time, completed the habitation check thoroughly and explained everything clearly!\"\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "04. Authentication",
+            "item": [
+                {
+                    "name": "Super Admin Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/admin/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "admin",
+                                "login"
+                            ]
+                        },
+                        "description": "Login as Super Admin & auto-extract token",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{adminEmail}}\",\n    \"password\": \"{{adminPassword}}\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var res = pm.response.json();",
+                                    "    var token = (res.data && res.data.token) ? res.data.token : (res.token || null);",
+                                    "    if (token) {",
+                                    "        pm.collectionVariables.set(\"adminToken\", token);",
+                                    "        pm.environment.set(\"adminToken\", token);",
+                                    "        console.log(\"adminToken updated successfully\");",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Super Admin Profile (/me)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/admin/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "admin",
+                                "me"
+                            ]
+                        },
+                        "description": "Current Super Admin identity"
+                    }
+                },
+                {
+                    "name": "Super Admin Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/admin/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "admin",
+                                "logout"
+                            ]
+                        },
+                        "description": "Revoke admin token"
+                    }
+                },
+                {
+                    "name": "Engineer Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/engineer/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "engineer",
+                                "login"
+                            ]
+                        },
+                        "description": "Login as Engineer & auto-extract token",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{engineerEmail}}\",\n    \"password\": \"{{engineerPassword}}\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var res = pm.response.json();",
+                                    "    var token = (res.data && res.data.token) ? res.data.token : (res.token || null);",
+                                    "    if (token) {",
+                                    "        pm.collectionVariables.set(\"engineerToken\", token);",
+                                    "        pm.environment.set(\"engineerToken\", token);",
+                                    "        console.log(\"engineerToken updated successfully\");",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Engineer Login (Root Alias)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "description": "Alias login route",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{engineerEmail}}\",\n    \"password\": \"{{engineerPassword}}\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var res = pm.response.json();",
+                                    "    var token = (res.data && res.data.token) ? res.data.token : (res.token || null);",
+                                    "    if (token) {",
+                                    "        pm.collectionVariables.set(\"engineerToken\", token);",
+                                    "        pm.environment.set(\"engineerToken\", token);",
+                                    "        console.log(\"engineerToken updated successfully\");",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Engineer Profile (/me)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/engineer/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "engineer",
+                                "me"
+                            ]
+                        },
+                        "description": "Current Engineer identity"
+                    }
+                },
+                {
+                    "name": "Engineer Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/engineer/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "engineer",
+                                "logout"
+                            ]
+                        },
+                        "description": "Revoke engineer token"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "05. Engineer Portal",
+            "item": [
+                {
+                    "name": "Get Dashboard Metrics",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/dashboard",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "dashboard"
+                            ]
+                        },
+                        "description": "Engineer KPI overview"
+                    }
+                },
+                {
+                    "name": "List Assigned Jobs",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/jobs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "jobs"
+                            ]
+                        },
+                        "description": "List jobs assigned to engineer"
+                    }
+                },
+                {
+                    "name": "Get Job Execution Dossier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/jobs/{{jobId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "jobs",
+                                "{{jobId}}"
+                            ]
+                        },
+                        "description": "Detailed job data with checklist items and evidence photos"
+                    }
+                },
+                {
+                    "name": "Accept Job Assignment",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/jobs/{{jobId}}/accept",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "jobs",
+                                "{{jobId}}",
+                                "accept"
+                            ]
+                        },
+                        "description": "Engineer confirms booking"
+                    }
+                },
+                {
+                    "name": "Start Job Execution",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/jobs/{{jobId}}/start",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "jobs",
+                                "{{jobId}}",
+                                "start"
+                            ]
+                        },
+                        "description": "Marks job in_progress"
+                    }
+                },
+                {
+                    "name": "Complete Job & Trigger Payment Capture",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/jobs/{{jobId}}/complete",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "jobs",
+                                "{{jobId}}",
+                                "complete"
+                            ]
+                        },
+                        "description": "Completes job, triggers Stripe capture and calculates commission",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"notes\": \"All inspection points passed with zero gas leaks and safe damp survey levels.\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Earnings & Payout Ledger",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/earnings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "earnings"
+                            ]
+                        },
+                        "description": "Engineer wallet and gross/net earnings"
+                    }
+                },
+                {
+                    "name": "Request Payout to Bank",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/payouts/request",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "payouts",
+                                "request"
+                            ]
+                        },
+                        "description": "Requests bank withdrawal",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 150\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Get Unique Referral Booking Link",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{engineerToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/engineer/booking-link",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "engineer",
+                                "booking-link"
+                            ]
+                        },
+                        "description": "Technician custom booking and QR flyer link"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "06. Super Admin Operations",
+            "item": [
+                {
+                    "name": "Get Super Admin Dashboard Overview & KPIs",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/overview",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "overview"
+                            ]
+                        },
+                        "description": "Platform KPIs"
+                    }
+                },
+                {
+                    "name": "List All Bookings",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "bookings"
+                            ]
+                        },
+                        "description": "All bookings with status filter"
+                    }
+                },
+                {
+                    "name": "Get Booking Detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/bookings/1",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "bookings",
+                                "1"
+                            ]
+                        },
+                        "description": "Full booking dossier"
+                    }
+                },
+                {
+                    "name": "Assign Engineer to Booking",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/bookings/1/assign-engineer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "bookings",
+                                "1",
+                                "assign-engineer"
+                            ]
+                        },
+                        "description": "Assign technician",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"engineer_id\": 1\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Cancel Booking & Refund",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/bookings/1/cancel",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "bookings",
+                                "1",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Cancels booking and releases Stripe authorization",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"reason\": \"Customer requested cancellation due to vehicle breakdown.\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "List Certified Engineers",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/engineers",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "engineers"
+                            ]
+                        },
+                        "description": "Active engineers roster"
+                    }
+                },
+                {
+                    "name": "List Candidate Applications",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/applications",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "applications"
+                            ]
+                        },
+                        "description": "Onboarding applicants"
+                    }
+                },
+                {
+                    "name": "Approve Engineer Application",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/applications/1/approve",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "applications",
+                                "1",
+                                "approve"
+                            ]
+                        },
+                        "description": "Approve and generate credentials"
+                    }
+                },
+                {
+                    "name": "List All Jobs Across Platform",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/jobs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "jobs"
+                            ]
+                        },
+                        "description": "All jobs lifecycle"
+                    }
+                },
+                {
+                    "name": "List Customer Reviews (Moderation)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/reviews",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "reviews"
+                            ]
+                        },
+                        "description": "Reviews moderation queue"
+                    }
+                },
+                {
+                    "name": "Toggle Review Published State",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/reviews/1/toggle-publish",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "reviews",
+                                "1",
+                                "toggle-publish"
+                            ]
+                        },
+                        "description": "Toggles review visibility"
+                    }
+                },
+                {
+                    "name": "List Inquiries & Contact Submissions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/contacts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "contacts"
+                            ]
+                        },
+                        "description": "Inbox"
+                    }
+                },
+                {
+                    "name": "List Newsletter Audience",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/subscribers",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "subscribers"
+                            ]
+                        },
+                        "description": "Subscribers list"
+                    }
+                },
+                {
+                    "name": "Get Platform Settings",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/settings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "settings"
+                            ]
+                        },
+                        "description": "System settings"
+                    }
+                },
+                {
+                    "name": "Update Platform Settings",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/settings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "settings"
+                            ]
+                        },
+                        "description": "Update settings",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"settings\": {\n        \"platform_commission_percent\": 15,\n        \"minimum_payout_amount\": 50,\n        \"support_email\": \"support@mcsnetwork.co.uk\"\n    }\n}"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "07. Frontend Page Content (CMS)",
+            "item": [
+                {
+                    "name": "List All Published CMS Pages",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/pages",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "pages"
+                            ]
+                        },
+                        "description": "Retrieve all published pages with summaries and SEO metadata"
+                    }
+                },
+                {
+                    "name": "Get Page Content by Slug",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/pages/{{pageSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "pages",
+                                "{{pageSlug}}"
+                            ]
+                        },
+                        "description": "Get full page layout with all sections by slug"
+                    }
+                },
+                {
+                    "name": "Get Page Content by Slug (Direct Alias)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/{{pageSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "{{pageSlug}}"
+                            ]
+                        },
+                        "description": "Direct route shorthand (e.g. /api/content/home, /api/content/about)"
+                    }
+                },
+                {
+                    "name": "Get Global Layout (Header, Footer, Nav)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/global",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "global"
+                            ]
+                        },
+                        "description": "Global layout, navigation links, and brand text"
+                    }
+                },
+                {
+                    "name": "Get Page Section Content",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/pages/{{pageSlug}}/sections/{{sectionKey}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "pages",
+                                "{{pageSlug}}",
+                                "sections",
+                                "{{sectionKey}}"
+                            ]
+                        },
+                        "description": "Content for a specific section (hero, features, etc.)"
+                    }
+                },
+                {
+                    "name": "Admin List All CMS Pages",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages"
+                            ]
+                        },
+                        "description": "Admin overview of all managed pages and section counts"
+                    }
+                },
+                {
+                    "name": "Admin Get Page for Editing",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages/{{pageSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages",
+                                "{{pageSlug}}"
+                            ]
+                        },
+                        "description": "Admin get page configuration for visual editor"
+                    }
+                },
+                {
+                    "name": "Admin Update Full Page & SEO Meta",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages/{{pageSlug}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages",
+                                "{{pageSlug}}"
+                            ]
+                        },
+                        "description": "Admin update full page content and SEO metadata",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Landing Page (Homepage)\",\n    \"meta_title\": \"MCS Network \\u2014 Nationwide Caravan & Motorhome Servicing\",\n    \"meta_description\": \"Certified mobile engineers for habitation checks and servicing across the UK.\",\n    \"sections\": {\n        \"hero\": {\n            \"badge\": \"UK Mobile Servicing Network\",\n            \"headline\": \"Expert Mobile Caravan & Motorhome Servicing At Your Door\",\n            \"subheadline\": \"Certified independent leisure vehicle engineers delivering annual habitation checks, gas safety tests, and damp inspections across the UK.\"\n        }\n    }\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Update Single Section",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages/{{pageSlug}}/sections/{{sectionKey}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages",
+                                "{{pageSlug}}",
+                                "sections",
+                                "{{sectionKey}}"
+                            ]
+                        },
+                        "description": "Admin update a specific section content object",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"content\": {\n        \"headline\": \"Certified Leisure Vehicle Inspections Wherever You Are\",\n        \"subheadline\": \"Prompt, professional mobile habitation checks across England, Scotland, and Wales.\"\n    }\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Delete Custom Section",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages/{{pageSlug}}/sections/custom_promo",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages",
+                                "{{pageSlug}}",
+                                "sections",
+                                "custom_promo"
+                            ]
+                        },
+                        "description": "Delete a custom section"
+                    }
+                },
+                {
+                    "name": "Admin Reset Page to Factory Defaults",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages/{{pageSlug}}/reset-defaults",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages",
+                                "{{pageSlug}}",
+                                "reset-defaults"
+                            ]
+                        },
+                        "description": "Reset page copy and sections back to default factory state"
+                    }
+                },
+                {
+                    "name": "Admin Create Dynamic Page",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages"
+                            ]
+                        },
+                        "description": "Create a new dynamic legal or policy page with body content and footer visibility toggle",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Cancellation & Refund Policy\",\n    \"slug\": \"cancellation-policy\",\n    \"content\": \"## Cancellation Policy\\n\\nFull refunds are issued for cancellations requested at least 48 hours prior to the scheduled engineer visit.\\n\\n### Rescheduling\\nCustomers may reschedule free of charge up to 24 hours in advance.\",\n    \"meta_title\": \"Cancellation Policy | MCS Network\",\n    \"meta_description\": \"Official cancellation and refund policies for leisure vehicle servicing.\",\n    \"show_in_footer\": true,\n    \"is_active\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Delete Dynamic Page",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/content/pages/cancellation-policy",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "content",
+                                "pages",
+                                "cancellation-policy"
+                            ]
+                        },
+                        "description": "Permanently delete a custom dynamic page (core system pages are protected)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "08. Reusable Repeater Library",
+            "item": [
+                {
+                    "name": "List All Public Repeater Collections",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/repeaters",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "repeaters"
+                            ]
+                        },
+                        "description": "Get all active repeater collections (trust_badges, why_choose, faqs, platform_stats, engineer_perks)"
+                    }
+                },
+                {
+                    "name": "Get Public Repeater Items by Key",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/repeaters/{{repeaterKey}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "repeaters",
+                                "{{repeaterKey}}"
+                            ]
+                        },
+                        "description": "Get active items for a collection (e.g. trust_badges, faqs)"
+                    }
+                },
+                {
+                    "name": "List Public Collections (Alias)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/collections",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "collections"
+                            ]
+                        },
+                        "description": "Alias route for repeater collections list"
+                    }
+                },
+                {
+                    "name": "Get Public Collection Items (Alias)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/content/collections/{{repeaterKey}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "content",
+                                "collections",
+                                "{{repeaterKey}}"
+                            ]
+                        },
+                        "description": "Alias route for collection items"
+                    }
+                },
+                {
+                    "name": "Admin List All Repeater Collections",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters"
+                            ]
+                        },
+                        "description": "Super Admin overview of collections with item counts and linked pages"
+                    }
+                },
+                {
+                    "name": "Admin Get Collection Details & All Items",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}"
+                            ]
+                        },
+                        "description": "Admin inspect collection with all active & inactive items"
+                    }
+                },
+                {
+                    "name": "Admin Update Collection Meta",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}"
+                            ]
+                        },
+                        "description": "Update collection title and description",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Trust Badges & Feature Strip\",\n    \"description\": \"Trust highlights displayed on Homepage and Services overview.\",\n    \"is_active\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Add New Repeater Item (No JSON!)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}/items",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}",
+                                "items"
+                            ]
+                        },
+                        "description": "Add new item to collection without raw JSON editing",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"FULLY INSURED & ACCREDITED\",\n    \"subtitle\": \"\\u00a35M Public Liability\",\n    \"description\": \"Every technician holds verified professional trade liability coverage.\",\n    \"badge_text\": \"Certified\",\n    \"icon_url\": \"shield-check\",\n    \"link_url\": \"/about\",\n    \"link_text\": \"Learn More\",\n    \"sort_order\": 5,\n    \"is_active\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Update Existing Repeater Item",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}/items/{{repeaterItemId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}",
+                                "items",
+                                "{{repeaterItemId}}"
+                            ]
+                        },
+                        "description": "Update existing repeater item",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"QUALIFIED ENGINEERS\",\n    \"subtitle\": \"Verified & Vetted\",\n    \"badge_text\": \"Verified\",\n    \"is_active\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Toggle Repeater Item Status",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}/items/{{repeaterItemId}}/toggle",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}",
+                                "items",
+                                "{{repeaterItemId}}",
+                                "toggle"
+                            ]
+                        },
+                        "description": "Quick toggle between active and inactive"
+                    }
+                },
+                {
+                    "name": "Admin Reorder Repeater Items",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}/reorder",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}",
+                                "reorder"
+                            ]
+                        },
+                        "description": "Update display order of items in collection",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"order\": [\n        3,\n        1,\n        2,\n        4\n    ]\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Delete Repeater Item",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/repeaters/{{repeaterKey}}/items/{{repeaterItemId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "repeaters",
+                                "{{repeaterKey}}",
+                                "items",
+                                "{{repeaterItemId}}"
+                            ]
+                        },
+                        "description": "Permanently remove item from collection"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "09. News & Editorial Hub",
+            "item": [
+                {
+                    "name": "Admin List Articles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles"
+                            ]
+                        },
+                        "description": "Admin list all articles with draft/published filters"
+                    }
+                },
+                {
+                    "name": "Admin Get Article Detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles/{{articleId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles",
+                                "{{articleId}}"
+                            ]
+                        },
+                        "description": "Admin get single article detail"
+                    }
+                },
+                {
+                    "name": "Admin Create Article",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles"
+                            ]
+                        },
+                        "description": "Create new news article",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Gas Safety At Home: What Every Caravan Owner Must Know\",\n    \"category_id\": 1,\n    \"excerpt\": \"Essential gas safety checklist and regulator maintenance tips.\",\n    \"content\": \"Full article body text detailing gas inspection safety standards...\",\n    \"image_url\": \"https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7\",\n    \"is_featured\": true,\n    \"is_published\": true\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Update Article",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles/{{articleId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles",
+                                "{{articleId}}"
+                            ]
+                        },
+                        "description": "Update article content or metadata",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Gas Safety At Home: What Every Caravan Owner Must Know (Updated)\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Toggle Article Publish State",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles/{{articleId}}/toggle-publish",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles",
+                                "{{articleId}}",
+                                "toggle-publish"
+                            ]
+                        },
+                        "description": "Toggle publish/draft state"
+                    }
+                },
+                {
+                    "name": "Admin Toggle Article Hero Featured State",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles/{{articleId}}/toggle-featured",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles",
+                                "{{articleId}}",
+                                "toggle-featured"
+                            ]
+                        },
+                        "description": "Toggle hero showcase flag"
+                    }
+                },
+                {
+                    "name": "Admin Delete Article",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/articles/{{articleId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "articles",
+                                "{{articleId}}"
+                            ]
+                        },
+                        "description": "Delete article"
+                    }
+                },
+                {
+                    "name": "Admin List Categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/categories",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "categories"
+                            ]
+                        },
+                        "description": "Admin list all news categories"
+                    }
+                },
+                {
+                    "name": "Admin Create Category",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/categories",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "categories"
+                            ]
+                        },
+                        "description": "Create news category",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Seasonal Maintenance\",\n    \"slug\": \"seasonal-maintenance\",\n    \"description\": \"Winterization, summer checks, and seasonal tips.\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Update Category",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/categories/{{categoryId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "categories",
+                                "{{categoryId}}"
+                            ]
+                        },
+                        "description": "Update category details",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Seasonal Care & Storage\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Admin Delete Category",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{adminToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/categories/{{categoryId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "categories",
+                                "{{categoryId}}"
+                            ]
+                        },
+                        "description": "Delete category"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,315 @@
+# ==========================================================================
+# MCS Network Monorepo — GitHub Actions Unified CI/CD Pipeline
+# - Detects changed workspace apps (apps/server & apps/web + packages/*)
+# - Runs PHPUnit (Laravel 12) & Bun/Nx TypeCheck + Tests + Build (Next.js 16)
+# - Automatically deploys Backend -> https://admin.mcsnetwork.co.uk
+# - Automatically deploys Frontend -> https://mcsnetwork.co.uk
+# ==========================================================================
+
+name: Monorepo CI / Cloud Deploy
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: "Target service(s) to test & deploy"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - backend
+          - frontend
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ------------------------------------------------------------------------
+  # Stage 0: Smart Monorepo Change Detection
+  # ------------------------------------------------------------------------
+  changes:
+    name: Detect Changed Services
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.decide.outputs.backend }}
+      frontend: ${{ steps.decide.outputs.frontend }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Filter changed paths
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'apps/server/**'
+              - '.github/workflows/**'
+            frontend:
+              - 'apps/web/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'bun.lock'
+              - 'bunfig.toml'
+              - 'nx.json'
+              - 'tsconfig.json'
+              - 'ecosystem.config.cjs'
+              - '.github/workflows/**'
+
+      - name: Resolve effective targets
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET="${{ inputs.deploy_target }}"
+            if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then
+              echo "backend=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "backend=false" >> "$GITHUB_OUTPUT"
+            fi
+            if [ "$TARGET" = "all" ] || [ "$TARGET" = "frontend" ]; then
+              echo "frontend=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "frontend=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            # Initial branch push: build, test, and deploy both apps
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=${{ steps.filter.outputs.backend }}" >> "$GITHUB_OUTPUT"
+            echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ------------------------------------------------------------------------
+  # Stage 1A: Backend — Laravel 12 Lint & PHPUnit Suite (SQLite in-memory)
+  # ------------------------------------------------------------------------
+  test-backend:
+    name: Backend PHPUnit Tests (apps/server)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    defaults:
+      run:
+        working-directory: apps/server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo, pdo_sqlite, sqlite3, xml, curl, zip, bcmath, gd
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: apps/server/vendor
+          key: composer-${{ hashFiles('apps/server/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment & check syntax
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php bin/check.php
+
+      - name: Run PHPUnit test suite
+        run: php artisan test --colors=never
+
+  # ------------------------------------------------------------------------
+  # Stage 1B: Frontend — Nx Type Check, Unit Tests & Next.js 16 Build
+  # ------------------------------------------------------------------------
+  build-frontend:
+    name: Frontend TypeCheck, Tests & Build (apps/web)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            apps/web/node_modules
+            packages/env/node_modules
+            packages/config/node_modules
+          key: bun-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Workspace TypeScript type check (Nx)
+        run: bun run check-types
+
+      - name: Run frontend unit & component tests
+        run: bun run test
+
+      - name: Production Next.js build (Nx)
+        run: bun run build:web
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || vars.NEXT_PUBLIC_API_URL || 'https://admin.mcsnetwork.co.uk/api' }}
+
+  # ------------------------------------------------------------------------
+  # Stage 2A: Deploy Backend to CloudPanel VPS (admin.mcsnetwork.co.uk)
+  # ------------------------------------------------------------------------
+  deploy-backend:
+    name: Deploy Backend to Production
+    runs-on: ubuntu-latest
+    needs: [changes, test-backend]
+    if: |
+      needs.changes.outputs.backend == 'true' &&
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch')
+
+    environment:
+      name: production-backend
+      url: https://admin.mcsnetwork.co.uk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.BACKEND_SSH_PRIVATE_KEY || secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::error::Missing SSH private key secret. Set BACKEND_SSH_PRIVATE_KEY or SSH_PRIVATE_KEY in GitHub Actions Secrets."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H 191.215.41.7 >> ~/.ssh/known_hosts 2>/dev/null || true
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync apps/server to CloudPanel Backend VPS
+        run: |
+          rsync -az --delete \
+            --include='.env.example' \
+            --include='.env.production.example' \
+            --exclude='.env*' \
+            --exclude='/storage/' \
+            --exclude='/vendor/' \
+            --exclude='/node_modules/' \
+            --exclude='/public/storage' \
+            --exclude='/.git/' \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            apps/server/ \
+            network-admin@191.215.41.7:/home/network-admin/htdocs/admin.mcsnetwork.co.uk/
+
+      - name: Execute Backend Production Deploy Script via SSH
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            network-admin@191.215.41.7 \
+            "DEPLOY_BRANCH=${GITHUB_REF_NAME} DEPLOY_SYNCED=true bash -se" < apps/server/.deploy/deploy.sh
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+  # ------------------------------------------------------------------------
+  # Stage 2B: Deploy Frontend to CloudPanel VPS (mcsnetwork.co.uk)
+  # ------------------------------------------------------------------------
+  deploy-frontend:
+    name: Deploy Frontend to Production
+    runs-on: ubuntu-latest
+    needs: [changes, build-frontend]
+    if: |
+      needs.changes.outputs.frontend == 'true' &&
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch')
+
+    environment:
+      name: production-frontend
+      url: https://mcsnetwork.co.uk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.FRONTEND_SSH_PRIVATE_KEY || secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::error::Missing SSH private key secret. Set FRONTEND_SSH_PRIVATE_KEY or SSH_PRIVATE_KEY in GitHub Actions Secrets."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H 191.215.41.7 >> ~/.ssh/known_hosts 2>/dev/null || true
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync Monorepo Frontend Workspace to CloudPanel Frontend VPS
+        run: |
+          rsync -az --delete \
+            --include='/package.json' \
+            --include='/bun.lock' \
+            --include='/bunfig.toml' \
+            --include='/nx.json' \
+            --include='/tsconfig.json' \
+            --include='/ecosystem.config.cjs' \
+            --include='/packages/' \
+            --include='/packages/***' \
+            --include='/apps/' \
+            --include='/apps/web/' \
+            --include='/apps/web/.env.example' \
+            --exclude='node_modules/' \
+            --exclude='.next/' \
+            --exclude='.nx/' \
+            --exclude='logs/' \
+            --exclude='apps/web/logs/' \
+            --exclude='apps/web/.env*' \
+            --exclude='.env*' \
+            --exclude='.git/' \
+            --include='/apps/web/***' \
+            --exclude='*' \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            ./ \
+            mcsnetwork-frontend@191.215.41.7:/home/mcsnetwork/htdocs/mcsnetwork.co.uk/
+
+      - name: Execute Frontend Production Deploy Script via SSH
+        env:
+          PROD_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || vars.NEXT_PUBLIC_API_URL || 'https://admin.mcsnetwork.co.uk/api' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            mcsnetwork-frontend@191.215.41.7 \
+            "DEPLOY_BRANCH=${GITHUB_REF_NAME} DEPLOY_SYNCED=true PM2_PROCESS=mcs-network-frontend PM2_HOME=/home/mcsnetwork/.pm2 NEXT_PUBLIC_API_URL='${PROD_API_URL}' bash -se" < apps/web/.deploy/deploy.sh
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

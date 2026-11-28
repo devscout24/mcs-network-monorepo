@@ -1,0 +1,498 @@
+// ============================================================================
+// MCS Network — Database Architecture Schema (DBML for dbdiagram.io)
+// Generated from MySQL 9.5 (mcs_network_db)
+// Copy and paste this complete code directly into https://dbdiagram.io
+// ============================================================================
+
+Project MCS_Network {
+  database_type: 'MySQL'
+  Note: '''
+    # MCS Network Database Architecture
+    UK Mobile Caravan & Motorhome Servicing Marketplace.
+    Full relational schema powering Customer Bookings, Engineer Operations,
+    Inspection Checklists, Financial Ledgers, and Super Admin Management.
+  '''
+}
+
+// Table: article_categories
+Table article_categories {
+  id bigint unsigned [pk, increment]
+  name varchar(255) [not null]
+  slug varchar(255) [unique, not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: articles
+Table articles {
+  id bigint unsigned [pk, increment]
+  category_id bigint unsigned
+  title varchar(255) [not null]
+  slug varchar(255) [unique, not null]
+  excerpt text
+  content longtext [not null]
+  featured_image varchar(255)
+  author_name varchar(255) [not null, default: 'MCS Network Team']
+  is_published tinyint(1) [not null, default: 1]
+  is_featured tinyint(1) [not null, default: 0]
+  published_at timestamp
+  views_count int [not null, default: 0]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: booking_items
+Table booking_items {
+  id bigint unsigned [pk, increment]
+  booking_id bigint unsigned [not null]
+  service_id bigint unsigned [not null]
+  price_at_booking decimal(10,2) [not null, default: 0.00]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: bookings
+Table bookings {
+  id bigint unsigned [pk, increment]
+  reference varchar(30) [unique, not null]
+  customer_name varchar(255) [not null]
+  customer_email varchar(255) [not null]
+  customer_phone varchar(255) [not null]
+  customer_address varchar(255) [not null]
+  customer_city varchar(255)
+  customer_postcode varchar(15) [not null]
+  latitude decimal(10,7)
+  longitude decimal(10,7)
+  preferred_date date [not null]
+  preferred_time_slot varchar(255)
+  notes text
+  total_amount decimal(10,2) [not null, default: 0.00]
+  deposit_amount decimal(10,2) [not null, default: 0.00]
+  payment_status varchar(255) [not null, default: 'pending']
+  status varchar(255) [not null, default: 'pending']
+  stripe_payment_intent_id varchar(255)
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: contact_messages
+Table contact_messages {
+  id bigint unsigned [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null]
+  phone varchar(255)
+  subject varchar(255)
+  message text [not null]
+  is_resolved tinyint(1) [not null, default: 0]
+  resolved_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: content_collection_items
+Table content_collection_items {
+  id bigint unsigned [pk, increment]
+  content_collection_id bigint unsigned [not null]
+  title varchar(255) [not null, note: 'Primary card title or FAQ question']
+  subtitle varchar(255) [note: 'Secondary badge, step or category']
+  description text [note: 'Card description or FAQ answer']
+  icon_url varchar(500) [note: 'SVG icon path or image URL']
+  image_url varchar(500) [note: 'Full preview image if applicable']
+  link_url varchar(500) [note: 'Optional destination URL']
+  link_text varchar(255) [note: 'Button or link text e.g. Learn More']
+  badge_text varchar(255) [note: 'Pill badge e.g. Popular, Verified, Free']
+  sort_order int [not null, default: 0]
+  is_active tinyint(1) [not null, default: 1]
+  metadata json [note: 'Optional extra attributes']
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: content_collections
+Table content_collections {
+  id bigint unsigned [pk, increment]
+  key varchar(255) [unique, not null, note: 'Unique machine key e.g. trust_badges, faqs, why_choose, stats']
+  name varchar(255) [not null, note: 'Human friendly label e.g. Global Trust Badges & Features Strip']
+  description text [note: 'Admin note explaining where this repeater is used']
+  icon varchar(255) [note: 'Icon identifier or svg preview']
+  is_active tinyint(1) [not null, default: 1]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: earnings
+Table earnings {
+  id bigint unsigned [pk, increment]
+  engineer_id bigint unsigned [not null]
+  job_id bigint unsigned [not null]
+  gross_amount decimal(10,2) [not null]
+  platform_fee decimal(10,2) [not null, default: 0.00]
+  net_amount decimal(10,2) [not null]
+  status varchar(255) [not null, default: 'pending']
+  paid_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: engineer_applications
+Table engineer_applications {
+  id bigint unsigned [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null]
+  phone varchar(255) [not null]
+  postcode varchar(255) [not null]
+  experience_years int [not null, default: 1]
+  qualifications json
+  cover_note text
+  status varchar(255) [not null, default: 'pending']
+  admin_notes text
+  reviewed_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: engineer_schedules
+Table engineer_schedules {
+  id bigint unsigned [pk, increment]
+  engineer_id bigint unsigned [not null]
+  day_of_week tinyint [not null]
+  start_time time [not null, default: '08:00:00']
+  end_time time [not null, default: '17:00:00']
+  is_available tinyint(1) [not null, default: 1]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: engineers
+Table engineers {
+  id bigint unsigned [pk, increment]
+  user_id bigint unsigned [not null]
+  service_area varchar(255)
+  slug varchar(255) [unique]
+  service_radius_miles int [not null, default: 25]
+  postcode varchar(15)
+  latitude decimal(10,7)
+  longitude decimal(10,7)
+  qualifications json
+  bio text
+  insurance_expiry date
+  is_available tinyint(1) [not null, default: 1]
+  acceptance_rate decimal(5,2) [not null, default: 100.00]
+  on_time_rate decimal(5,2) [not null, default: 100.00]
+  average_rating decimal(3,2) [not null, default: 5.00]
+  jobs_completed int [not null, default: 0]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: job_checklist_responses
+Table job_checklist_responses {
+  id bigint unsigned [pk, increment]
+  job_id bigint unsigned [not null]
+  service_checklist_id bigint unsigned
+  section varchar(255) [not null]
+  item_name varchar(255) [not null]
+  status varchar(255) [not null, default: 'pass']
+  notes text
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: job_photos
+Table job_photos {
+  id bigint unsigned [pk, increment]
+  job_id bigint unsigned [not null]
+  photo_url varchar(255) [not null]
+  caption varchar(255)
+  file_size int
+  mime_type varchar(50)
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: jobs
+Table jobs {
+  id bigint unsigned [pk, increment]
+  queue varchar(255) [not null]
+  payload longtext [not null]
+  attempts smallint unsigned [not null]
+  reserved_at int unsigned
+  available_at int unsigned [not null]
+  created_at int unsigned [not null]
+}
+
+// Table: page_sections
+Table page_sections {
+  id bigint unsigned [pk, increment]
+  page_id bigint unsigned [not null]
+  content_collection_id bigint unsigned
+  section_key varchar(255) [not null]
+  title varchar(255)
+  highlight_text varchar(255)
+  subtitle varchar(255)
+  description text
+  button_text varchar(255)
+  button_url varchar(255)
+  secondary_button_text varchar(255)
+  secondary_button_url varchar(255)
+  background_image varchar(255)
+  mobile_background_image varchar(255)
+  items json
+  metadata json
+  sort_order int [not null, default: 0]
+  is_active tinyint(1) [not null, default: 1]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: pages
+Table pages {
+  id bigint unsigned [pk, increment]
+  slug varchar(255) [unique, not null]
+  name varchar(255) [not null]
+  meta_title varchar(255)
+  meta_description text
+  is_active tinyint(1) [not null, default: 1]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: password_reset_tokens
+Table password_reset_tokens {
+  email varchar(255) [pk]
+  token varchar(255) [not null]
+  created_at timestamp
+}
+
+// Table: payment_methods
+Table payment_methods {
+  id bigint unsigned [pk, increment]
+  engineer_id bigint unsigned [not null]
+  account_holder_name varchar(255) [not null]
+  bank_name varchar(255) [not null]
+  account_number text [not null]
+  sort_code text [not null]
+  is_default tinyint(1) [not null, default: 0]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: payout_requests
+Table payout_requests {
+  id bigint unsigned [pk, increment]
+  engineer_id bigint unsigned [not null]
+  payment_method_id bigint unsigned
+  reference_number varchar(30) [unique, not null]
+  amount decimal(10,2) [not null]
+  status varchar(255) [not null, default: 'pending']
+  admin_notes text
+  processed_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: personal_access_tokens
+Table personal_access_tokens {
+  id bigint unsigned [pk, increment]
+  tokenable_type varchar(255) [not null]
+  tokenable_id bigint unsigned [not null]
+  name text [not null]
+  token varchar(64) [unique, not null]
+  abilities text
+  last_used_at timestamp
+  expires_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: reviews
+Table reviews {
+  id bigint unsigned [pk, increment]
+  job_id bigint unsigned [unique, not null]
+  engineer_id bigint unsigned [not null]
+  token varchar(64) [unique, not null]
+  overall_rating tinyint
+  punctuality_rating tinyint
+  quality_rating tinyint
+  communication_rating tinyint
+  comment text
+  is_published tinyint(1) [not null, default: 1]
+  published_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: service_checklists
+Table service_checklists {
+  id bigint unsigned [pk, increment]
+  service_id bigint unsigned [not null]
+  section varchar(255) [not null]
+  item_name varchar(255) [not null]
+  description text
+  is_required tinyint(1) [not null, default: 1]
+  sort_order int [not null, default: 0]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: service_jobs
+Table service_jobs {
+  id bigint unsigned [pk, increment]
+  booking_id bigint unsigned [not null]
+  engineer_id bigint unsigned
+  status varchar(255) [not null, default: 'new']
+  is_referral tinyint(1) [not null, default: 0]
+  is_flyer_booking tinyint(1) [not null, default: 0]
+  referred_engineer_id bigint unsigned
+  accepted_at timestamp
+  started_at timestamp
+  completed_at timestamp
+  engineer_notes text
+  decline_reason text
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: services
+Table services {
+  id bigint unsigned [pk, increment]
+  name varchar(255) [not null]
+  subtitle varchar(255)
+  slug varchar(255) [unique, not null]
+  short_description text
+  description longtext
+  price_from decimal(8,2) [not null, default: 0.00]
+  price_is_tbc tinyint(1) [not null, default: 0]
+  duration_minutes int [not null, default: 120]
+  icon varchar(255)
+  features json
+  is_active tinyint(1) [not null, default: 1]
+  is_featured tinyint(1) [not null, default: 0]
+  button_text varchar(255) [not null, default: 'Book Now']
+  sort_order int [not null, default: 0]
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: site_settings
+Table site_settings {
+  id bigint unsigned [pk, increment]
+  key varchar(255) [unique, not null]
+  value text
+  group varchar(255) [not null, default: 'general']
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: subscribers
+Table subscribers {
+  id bigint unsigned [pk, increment]
+  email varchar(255) [unique, not null]
+  is_active tinyint(1) [not null, default: 1]
+  unsubscribed_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: users
+Table users {
+  id bigint unsigned [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  phone varchar(255)
+  role varchar(255) [not null, default: 'engineer']
+  avatar varchar(255)
+  is_active tinyint(1) [not null, default: 1]
+  onboarding_token varchar(64) [unique]
+  onboarding_token_expires_at timestamp
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+}
+
+// Table: vehicles
+Table vehicles {
+  id bigint unsigned [pk, increment]
+  booking_id bigint unsigned [not null]
+  vehicle_type varchar(255) [not null, default: 'motorhome']
+  make varchar(255)
+  model varchar(255)
+  year varchar(10)
+  registration_number varchar(20)
+  current_location_type varchar(255) [not null, default: 'home']
+  site_location_notes text
+  created_at timestamp
+  updated_at timestamp
+}
+
+// ============================================================================
+// Relationships & Foreign Keys
+// ============================================================================
+
+Ref: articles.category_id > article_categories.id
+Ref: booking_items.booking_id > bookings.id
+Ref: booking_items.service_id > services.id
+Ref: content_collection_items.content_collection_id > content_collections.id
+Ref: earnings.engineer_id > engineers.id
+Ref: earnings.job_id > service_jobs.id
+Ref: engineer_schedules.engineer_id > engineers.id
+Ref: engineers.user_id - users.id
+Ref: job_checklist_responses.job_id > service_jobs.id
+Ref: job_checklist_responses.service_checklist_id > service_checklists.id
+Ref: job_photos.job_id > service_jobs.id
+Ref: page_sections.content_collection_id > content_collections.id
+Ref: page_sections.page_id > pages.id
+Ref: payment_methods.engineer_id > engineers.id
+Ref: payout_requests.engineer_id > engineers.id
+Ref: payout_requests.payment_method_id > payment_methods.id
+Ref: reviews.engineer_id > engineers.id
+Ref: reviews.job_id - service_jobs.id
+Ref: service_checklists.service_id > services.id
+Ref: service_jobs.booking_id - bookings.id
+Ref: service_jobs.engineer_id > engineers.id
+Ref: service_jobs.referred_engineer_id > engineers.id
+Ref: vehicles.booking_id - bookings.id
+
+// ============================================================================
+// Visual Table Groups for dbdiagram.io canvas
+// ============================================================================
+
+TableGroup Users_and_Authentication {
+  users
+  password_reset_tokens
+  personal_access_tokens
+}
+
+TableGroup Engineer_Portal_and_Roster {
+  engineers
+  engineer_schedules
+  engineer_applications
+  payment_methods
+  earnings
+  payout_requests
+}
+
+TableGroup Bookings_and_Job_Lifecycle {
+  bookings
+  booking_items
+  vehicles
+  service_jobs
+  job_checklist_responses
+  job_photos
+}
+
+TableGroup Services_and_Templates {
+  services
+  service_checklists
+}
+
+TableGroup Marketing_CMS_and_Feedback {
+  articles
+  article_categories
+  contact_messages
+  subscribers
+  site_settings
+  reviews
+}

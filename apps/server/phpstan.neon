@@ -1,0 +1,16 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+    level: 5
+    databaseMigrationsPath:
+        - database/migrations
+    checkModelProperties: true
+    parseModelCastsMethod: true
+    parallel:
+        maximumNumberOfProcesses: 1
+        processTimeout: 300.0
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors: []

@@ -1,16 +1,51 @@
 # Dependencies
 node_modules
+apps/*/node_modules
+packages/*/node_modules
+apps/server/vendor
 .pnp
 .pnp.js
 
 # Build outputs
 dist
 build
+out
+.next
+apps/web/.next
+apps/web/out
+apps/server/public/build
+apps/server/public/hot
+apps/server/public/storage
 *.tsbuildinfo
 
 # Environment variables
 .env
 .env*.local
+apps/web/.env
+apps/web/.env*.local
+apps/server/.env
+apps/server/.env.backup
+apps/server/.env.production
+!apps/**/.env.example
+!apps/**/.env.production.example
+
+# Laravel runtime & SQLite
+apps/server/database/*.sqlite
+apps/server/database/*.sqlite-journal
+apps/server/database/*.sqlite-shm
+apps/server/database/*.sqlite-wal
+apps/server/storage/*.key
+apps/server/storage/pail
+apps/server/.phpunit.result.cache
+apps/server/.phpunit.cache
+
+# Playwright & Testing
+coverage
+.nyc_output
+playwright-report
+test-results
+apps/web/playwright-report
+apps/web/test-results
 
 # IDEs and editors
 .vscode/*
@@ -33,20 +68,15 @@ yarn-error.log*
 lerna-debug.log*
 .pnpm-debug.log*
 
-# Turbo
+# Nx / Turbo / Better Fullstack
+.nx/cache
+.nx/workspace-data
 .turbo
-
-# Better Fullstack
 .alchemy
-
-# Testing
-coverage
-.nyc_output
+.bts/recovery
 
 # Misc
 *.tgz
 .cache
 tmp
 temp
-# Better Fullstack recovery snapshots
-.bts/recovery

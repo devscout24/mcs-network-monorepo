@@ -1,0 +1,53 @@
+{
+  "name": "server",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/server/app",
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/server",
+        "command": "php artisan serve --host=127.0.0.1 --port=8000"
+      },
+      "cache": false
+    },
+    "setup": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/server",
+        "command": "composer install --no-interaction && php -r \"file_exists('.env') || copy('.env.example', '.env');\" && php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\" && php artisan key:generate --ansi && php artisan migrate --seed --force --no-interaction"
+      },
+      "cache": false
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/server",
+        "command": "composer validate && php bin/check.php"
+      }
+    },
+    "analyse": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/server",
+        "command": "vendor/bin/phpstan analyse"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/server",
+        "command": "php artisan test --colors=never"
+      }
+    },
+    "test-collection": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/server",
+        "command": "bun scripts/test_api_collection.mjs"
+      },
+      "cache": false
+    }
+  }
+}
