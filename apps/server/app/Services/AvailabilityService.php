@@ -193,7 +193,10 @@ class AvailabilityService
             }
         }
 
-        $allowNationwideFallback = SiteSetting::get('allow_nationwide_fallback', 'true') !== 'false';
+        $allowNationwideFallback = filter_var(
+            SiteSetting::get('allow_nationwide_fallback', true),
+            FILTER_VALIDATE_BOOLEAN
+        );
 
         if (($isRemoteArea || !$allowNationwideFallback) && empty($covering)) {
             return [
