@@ -151,7 +151,7 @@ class AvailabilityService
     /**
      * Generate available dates and slots for the next 14 days based on covering engineers.
      */
-    public function getAvailableSlots(string $postcode): array
+    public function getAvailableSlots(string $postcode, ?string $engineerSlug = null): array
     {
         $coords = $this->geocodePostcode($postcode);
         if ($coords === null) {
@@ -170,6 +170,18 @@ class AvailabilityService
 
         $covering = $this->findCoveringEngineers($postcode);
 
+        // If booking via an engineer's direct QR link (/book/{slug}), scope calendar availability to that engineer's diary
+        if (!empty($engineerSlug) && !empty($covering)) {
+            $slugClean = strtolower(trim($engineerSlug));
+            $matchedQr = array_values(array_filter(
+                $covering,
+                fn ($item) => strtolower((string) ($item['engineer']->slug ?? '')) === $slugClean
+            ));
+            if (!empty($matchedQr)) {
+                $covering = $matchedQr;
+            }
+        }
+
         // Check for remote / off-mainland / Highlands postcodes with no active local coverage
         $remotePrefixes = ['KW', 'IV', 'HS', 'ZE', 'BT', 'IM', 'GY', 'JE'];
         $clean = strtoupper(trim(str_replace(' ', '', $postcode)));
@@ -181,7 +193,9 @@ class AvailabilityService
             }
         }
 
-        if ($isRemoteArea && empty($covering)) {
+        $allowNationwideFallback = SiteSetting::get('allow_nationwide_fallback', 'true') !== 'false';
+
+        if (($isRemoteArea || !$allowNationwideFallback) && empty($covering)) {
             return [
                 'covered' => false,
                 'is_nationwide_dispatch' => false,

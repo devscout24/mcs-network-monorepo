@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCS Network — Client User Manual &amp; Admin Guide</title>
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --green: #16a34a;
+      --green-soft: #ecfdf5;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      line-height: 1.65;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 28px 24px;
+      border-bottom: 5px solid var(--green);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img { height: 54px; width: auto; background: #fff; padding: 6px 10px; border-radius: 10px; }
+    .brand h1 { margin: 0; font-size: 22px; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: #cbd5e1; }
+    .print-btn {
+      background: var(--green);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 980px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      page-break-inside: avoid;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: var(--navy);
+      border-bottom: 2px solid var(--green-soft);
+      padding-bottom: 8px;
+    }
+    h3 { margin: 18px 0 8px; font-size: 15px; color: var(--navy); }
+    p, li { color: var(--slate); font-size: 14.5px; }
+    ul, ol { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .callout {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #065f46;
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+    figure {
+      margin: 18px 0 6px;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    figcaption {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+    }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      color: var(--navy);
+    }
+    @media print {
+      body { background: #fff; }
+      .print-btn { display: none; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="apps/web/public/logo.png" alt="MCS Network Logo" />
+        <div>
+          <h1>MCS Network — Client User Manual &amp; Admin Guide</h1>
+          <p>Visual step-by-step guide to managing your website, engineers, bookings, videos &amp; payments</p>
+        </div>
+      </div>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>1. Your Three Website Portals</h2>
+      <p>Your platform has three parts that stay in sync automatically — no coding required.</p>
+      <table>
+        <thead>
+          <tr><th>Portal</th><th>Website Address</th><th>What It Is For</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Public Customer Website</strong></td><td><code>https://mcsnetwork.co.uk</code></td><td>Customer booking, services, news, reviews, contact form &amp; engineer applications</td></tr>
+          <tr><td><strong>Super Admin Dashboard</strong></td><td><code>https://admin.mcsnetwork.co.uk/admin</code></td><td>Your control panel for website text, prices, company details, Stripe, jobs, videos, QR codes &amp; inquiries</td></tr>
+          <tr><td><strong>Engineer Portal</strong></td><td><code>https://mcsnetwork.co.uk/login</code></td><td>Approved engineers accept jobs, manage diary, upload photos/videos (up to 2 GB) &amp; submit reports</td></tr>
+        </tbody>
+      </table>
+      <figure>
+        <img src="docs/images/01-website-homepage.png" alt="MCS Network Homepage" />
+        <figcaption>Figure 1 — Public Homepage (Hero, Services &amp; Book a Service CTA)</figcaption>
+      </figure>
+      <figure>
+        <img src="docs/images/02-website-footer-social.png" alt="MCS Network Footer with Facebook and Instagram Icons" />
+        <figcaption>Figure 2 — Website Footer showing Facebook &amp; Instagram icons, service links, contact info &amp; legal links</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>2. Online Booking, Twin Axle Caravan &amp; UK Postcode Lookup</h2>
+      <p>Customers choose from all active services (including <strong>Caravan Servicing</strong> and <strong>Twin Axle Caravan Servicing</strong>), enter their postcode, click <strong>Find address</strong>, pick an available slot, and pay securely via Stripe.</p>
+      <figure>
+        <img src="docs/images/03-booking-services.png" alt="Booking Wizard Services" />
+        <figcaption>Figure 3 — Step 1: Service Selection (all prices &amp; descriptions controlled in Admin &rarr; Services)</figcaption>
+      </figure>
+      <figure>
+        <img src="docs/images/04-booking-postcode-lookup.png" alt="Booking Wizard Postcode Lookup" />
+        <figcaption>Figure 4 — Step 2: UK Postcode Finder (auto-fills Town via postcodes.io + full address dropdown with Ideal Postcodes key)</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>3. Admin Dashboard Overview &amp; Adding More Admin Users</h2>
+      <p>Log in at <code>https://admin.mcsnetwork.co.uk/admin/login</code>. You can switch between Dark and Light mode in the top bar, and open the menu on mobile phones using the top-left menu icon.</p>
+      <figure>
+        <img src="docs/images/05-admin-overview.png" alt="Super Admin Overview" />
+        <figcaption>Figure 5 — Super Admin Dashboard Overview</figcaption>
+      </figure>
+      <h3>Adding Additional Super Admins / Head Engineers</h3>
+      <ol>
+        <li>In the left sidebar, click <strong>Admin Users</strong>.</li>
+        <li>Enter <strong>Full Name</strong>, <strong>Email</strong>, select <strong>Super Admin</strong> or <strong>Admin</strong>, set a password, and click <strong>Create Admin</strong>.</li>
+      </ol>
+      <figure>
+        <img src="docs/images/13-admin-users.png" alt="Admin Users Management" />
+        <figcaption>Figure 6 — Admin &rarr; Admin Users: Add, deactivate, or remove additional admin logins</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>4. Editing Website Text, Images &amp; Legal Pages (CMS)</h2>
+      <ol>
+        <li>Click <strong>Content</strong> in the left sidebar.</li>
+        <li>Click <strong>Edit</strong> next to any page (Homepage, Global Layout, About Us, Services, Contact, <strong>Terms &amp; Services</strong>, or <strong>Privacy Policy</strong>).</li>
+        <li>Update the text or image and click <strong>Save Changes</strong> — the live site updates automatically.</li>
+      </ol>
+      <div class="callout">
+        <strong>Before Launch:</strong> Open <strong>Terms &amp; Services</strong> and <strong>Privacy Policy</strong> under <strong>Admin &rarr; Content</strong> and paste your solicitor-approved wording (company name, Scottish company number, ICO details, and cancellation/refund policy).
+      </div>
+      <figure>
+        <img src="docs/images/06-admin-content-cms.png" alt="Admin Content CMS" />
+        <figcaption>Figure 7 — Admin &rarr; Content: Edit every website page and legal document without code</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>5. Managing Services &amp; Prices (Including Twin Axle Caravan)</h2>
+      <p>Click <strong>Services</strong> in the left sidebar to edit prices, descriptions, bullet points, durations, images, or untick <strong>Active</strong> to hide a service. <strong>Twin Axle Caravan Servicing</strong> follows the exact same caravan booking &amp; inspection pathway as Caravan Servicing with its own editable price and wording.</p>
+      <figure>
+        <img src="docs/images/07-admin-services.png" alt="Admin Services" />
+        <figcaption>Figure 8 — Admin &rarr; Services: Edit prices, descriptions, and active visibility</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>6. Settings — Emails, Social Links, Ideal Postcodes, Coverage &amp; Stripe</h2>
+      <h3>General &amp; Economics Tab</h3>
+      <ul>
+        <li><strong>Company Branding &amp; Automated Emails:</strong> Company Name, Scottish Registration Number, Registered Country (<code>Scotland</code>), Registered Address, Support Phone (<code>0330 127 6009</code>), Support Email, and Logo URL automatically populate <strong>every</strong> automated email.</li>
+        <li><strong>Facebook &amp; Instagram URLs:</strong> Control the footer social icons directly from here.</li>
+        <li><strong>UK Postcode Address-List API Key (Ideal Postcodes):</strong> Sign up at <code>https://ideal-postcodes.co.uk</code>, copy your <code>ak_...</code> key, paste it here, and click Save to enable the full UK house &amp; street address dropdown.</li>
+        <li><strong>Uncovered Postcode Behaviour (Coverage Gate):</strong> Set to <strong>Strict engineer radius only</strong> during your Scotland launch so customers in uncovered areas (e.g. Bristol) cannot complete a paid booking.</li>
+        <li><strong>Admin Notification Email:</strong> Receives instant emails for Contact Form inquiries (with customer Reply-To) and Engineer Job-Declined alerts.</li>
+      </ul>
+      <figure>
+        <img src="docs/images/08-admin-settings-general.png" alt="Admin Settings General" />
+        <figcaption>Figure 9 — Admin &rarr; Settings &rarr; General: Company info, registration, Ideal Postcodes key, Facebook/Instagram URLs &amp; Coverage Gate</figcaption>
+      </figure>
+
+      <h3>Stripe Payment Gateway Tab (Test &rarr; Live)</h3>
+      <p>When ready to take real customer payments, switch <strong>Stripe Mode</strong> to <strong>Live</strong>, paste your Live Publishable Key, Secret Key, and Webhook Secret, click Save, and run <strong>Test Stripe Connection</strong>.</p>
+      <figure>
+        <img src="docs/images/09-admin-settings-stripe.png" alt="Admin Settings Stripe" />
+        <figcaption>Figure 10 — Admin &rarr; Settings &rarr; Stripe Payment Gateway</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>7. Jobs, Video Playback &amp; Head Engineer Verification</h2>
+      <ol>
+        <li>Click <strong>Jobs</strong> in the left sidebar and use the <strong>Awaiting Verification</strong> filter tab to find jobs waiting on review.</li>
+        <li>Open any job to use the <strong>Job Verification</strong> panel (<strong>Approve</strong> or <strong>Reject</strong> with reason), watch uploaded engineer <strong>videos</strong> inline or click <strong>Open &nearr;</strong>, download the official PDF certificate, and click <strong>Email Report to Customer</strong> (the popup closes automatically with a green confirmation banner and timestamp).</li>
+      </ol>
+      <figure>
+        <img src="docs/images/10-admin-jobs-list.png" alt="Admin Jobs List" />
+        <figcaption>Figure 11 — Admin &rarr; Jobs: Filter by status including Awaiting Verification</figcaption>
+      </figure>
+      <figure>
+        <img src="docs/images/11-admin-job-detail-verification.png" alt="Admin Job Detail" />
+        <figcaption>Figure 12 — Admin &rarr; Job Detail: Job Verification panel, PDF download, Email Report &amp; Video/Photo Evidence</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>8. Engineers, Coverage Areas &amp; Permanent QR Codes</h2>
+      <ul>
+        <li><strong>Edit Coverage Area:</strong> Open any engineer under <strong>Admin &rarr; Engineers</strong>, update their <strong>Base Postcode</strong>, <strong>Service Area Label</strong>, and <strong>Radius (Miles)</strong>, and click <strong>Save Location</strong>. Map coordinates update automatically via <code>postcodes.io</code>.</li>
+        <li><strong>Permanent QR Codes:</strong> Click <strong>Download QR Code PNG</strong> on the right side. Future approved engineers automatically receive a permanent QR code that <strong>never expires</strong>. Scanning a QR code opens the booking calendar scoped to that engineer's diary and assigns the paid job directly to them.</li>
+      </ul>
+      <figure>
+        <img src="docs/images/12-admin-engineer-location-qr.png" alt="Admin Engineer Detail Location and QR Code" />
+        <figcaption>Figure 13 — Admin &rarr; Engineer Detail: Edit Base Postcode &amp; Radius + Download QR Code PNG</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>9. News, Inquiries, Applications, Payouts &amp; Reviews</h2>
+      <ul>
+        <li><strong>News:</strong> Delete demo articles or publish real articles under <strong>Admin &rarr; News</strong>.</li>
+        <li><strong>Inquiries:</strong> All Contact page messages are stored in <strong>Admin &rarr; Inquiries</strong> AND emailed to your Admin Notification Email with <code>Reply-To</code> set to the customer.</li>
+        <li><strong>Applications / Payouts / Reviews:</strong> Approve new engineers (auto-generates account, coordinates &amp; QR code), process engineer payout requests, and moderate verified customer reviews.</li>
+      </ul>
+      <figure>
+        <img src="docs/images/14-admin-news.png" alt="Admin News Management" />
+        <figcaption>Figure 14 — Admin &rarr; News: Manage, publish, or remove news articles</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>10. Automated Emails Summary</h2>
+      <table>
+        <thead>
+          <tr><th>Event</th><th>Who Gets Emailed Automatically</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Customer submits Contact Form</td><td>Admin Notification Email (Reply-To set to customer)</td></tr>
+          <tr><td>Customer pays for a Booking</td><td>Customer (Confirmation) + Matched Engineer (Job Assigned)</td></tr>
+          <tr><td>Engineer Accepts a Job</td><td>Customer (Engineer Accepted)</td></tr>
+          <tr><td>Engineer Declines a Job</td><td>Admin Notification Email (with decline reason &amp; job link)</td></tr>
+          <tr><td>Admin emails Inspection Report</td><td>Customer (Official PDF Certificate attached)</td></tr>
+          <tr><td>Engineer Applies / Approved / Rejected</td><td>Applicant / New Engineer</td></tr>
+          <tr><td>Admin Approves Payout</td><td>Engineer (Payout Processed receipt)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>11. Go-Live Launch Checklist</h2>
+      <ul class="checklist">
+        <li>&#9744; <strong>Settings &rarr; General:</strong> Enter Scottish Company Registration Number &amp; Registered Address, confirm phone (<code>0330 127 6009</code>), Admin Notification Email, Facebook/Instagram URLs, Ideal Postcodes key (<code>ak_...</code>), and set <strong>Uncovered Postcode Behaviour</strong> to <strong>Strict engineer radius only</strong>.</li>
+        <li>&#9744; <strong>Settings &rarr; Mail:</strong> Click <strong>Send Test Email</strong> and verify logo, phone number, and Scottish footer.</li>
+        <li>&#9744; <strong>Settings &rarr; Stripe:</strong> Switch Mode to <strong>Live</strong>, enter live Stripe keys &amp; webhook secret, and click <strong>Test Stripe Connection</strong>.</li>
+        <li>&#9744; <strong>Content:</strong> Paste solicitor-approved <strong>Terms &amp; Services</strong> and <strong>Privacy Policy</strong>.</li>
+        <li>&#9744; <strong>News:</strong> Delete demo articles.</li>
+        <li>&#9744; <strong>Services:</strong> Confirm final prices for Motorhome Habitation Check, Caravan Servicing &amp; Twin Axle Caravan Servicing.</li>
+        <li>&#9744; <strong>Engineers:</strong> Confirm each active engineer's Base Postcode &amp; Radius and download QR Code PNGs.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

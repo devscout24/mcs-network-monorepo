@@ -1,0 +1,588 @@
+================================================================================
+                          MCS NETWORK PLATFORM
+                  CLIENT USER MANUAL & ADMIN GUIDE
+================================================================================
+
+Welcome to the MCS Network Platform Guide.
+
+TIP — VISUAL GUIDE WITH REAL SCREENSHOTS:
+  Because plain .txt files cannot display pictures, we have also included an
+  illustrated version of this exact manual with 14 real screenshots of your
+  website and Admin Panel:
+    - Printable Visual Manual (open in Chrome -> Print / Save as PDF):
+        CLIENT_USER_MANUAL.html
+    - Markdown Manual with Embedded Screenshots:
+        CLIENT_USER_MANUAL.md
+    - All 14 Screenshot Images Folder:
+        docs/images/
+
+This manual is written in plain English for business owners, administrators,
+and head engineers. You do not need any technical or coding knowledge to run
+your website, update prices or text, manage engineers, approve jobs, or take
+payments. Everything is controlled from your Admin Dashboard.
+
+HOW THE PLATFORM CONNECTS (VISUAL OVERVIEW):
+
+  [ Customer Website: mcsnetwork.co.uk ]
+        |   (Books service, enters postcode, pays via Stripe, or scans QR)
+        v
+  [ Super Admin Dashboard: admin.mcsnetwork.co.uk/admin ]
+        |   (Controls all text, prices, emails, engineers, jobs & verification)
+        v
+  [ Engineer Portal: mcsnetwork.co.uk/login ]
+        |   (Accepts job, uploads photos & up to 2 GB video, submits report)
+        v
+  [ Head Engineer Approves & Emails Official PDF Certificate to Customer ]
+
+SCREENSHOT REFERENCE INDEX (in docs/images/):
+  - 01-website-homepage.png            : Public Homepage Hero & Services
+  - 02-website-footer-social.png       : Footer with Facebook & Instagram Icons
+  - 03-booking-services.png            : Booking Step 1 (Services & Twin Axle)
+  - 04-booking-postcode-lookup.png     : Booking Step 2 (UK Postcode Finder)
+  - 05-admin-overview.png              : Super Admin Dashboard Overview
+  - 06-admin-content-cms.png           : Admin -> Content (Edit All Pages & Legal)
+  - 07-admin-services.png              : Admin -> Services & Pricing
+  - 08-admin-settings-general.png      : Admin -> Settings -> General
+  - 09-admin-settings-stripe.png       : Admin -> Settings -> Stripe (Test/Live)
+  - 10-admin-jobs-list.png             : Admin -> Jobs (Awaiting Verification Tab)
+  - 11-admin-job-detail-verification.png : Admin -> Job Detail (Approve/Video/PDF)
+  - 12-admin-engineer-location-qr.png  : Admin -> Engineer (Location & QR Code)
+  - 13-admin-users.png                 : Admin -> Admin Users (Add More Admins)
+  - 14-admin-news.png                  : Admin -> News Articles Management
+
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+
+  1. Your Three Website Portals (Quick Overview)
+  2. Logging Into the Admin Dashboard & Adding More Admins
+  3. Editing Website Text, Images & Legal Pages (CMS Guide)
+  4. Managing Services & Prices (Including Twin Axle Caravan)
+  5. Managing News Articles & Newsletter Subscribers
+  6. Settings Guide (Company Details, Emails, Postcodes, Social, Stripe)
+  7. Managing Bookings, Jobs, Videos & Head Engineer Sign-Off
+  8. Managing Engineers, Coverage Areas & QR Codes
+  9. Reviewing Engineer Applications, Payouts, Reviews & Inquiries
+ 10. Automated Emails Cheat Sheet (Who Gets Emailed & When)
+ 11. Quick Overview of the Engineer Portal
+ 12. Go-Live Launch Checklist (Do These Steps Before Going Live)
+ 13. Troubleshooting & Common Questions
+
+
+================================================================================
+1. YOUR THREE WEBSITE PORTALS (QUICK OVERVIEW)
+================================================================================
+
+Your platform has three parts that work together automatically:
+
+  1) PUBLIC CUSTOMER WEBSITE
+     URL: https://mcsnetwork.co.uk
+     What it is: What your customers see — homepage, services, online booking,
+     news, reviews, contact form, and engineer application form.
+
+  2) SUPER ADMIN DASHBOARD (YOUR CONTROL PANEL)
+     URL: https://admin.mcsnetwork.co.uk/admin
+     What it is: Where you control everything — website text, prices, company
+     details, Stripe payments, engineers, bookings, job verification, videos,
+     QR codes, news, and customer inquiries.
+     (Works on both desktop computers and mobile phones via the menu button.)
+
+  3) ENGINEER PORTAL
+     URL: https://mcsnetwork.co.uk/login
+     What it is: Where your approved engineers log in to accept/decline jobs,
+     set their working diary, complete digital habitation inspections, upload
+     photos and videos (up to 2 GB), download their QR code, and request
+     payouts.
+
+
+================================================================================
+2. LOGGING INTO THE ADMIN DASHBOARD & ADDING MORE ADMINS
+================================================================================
+
+HOW TO LOG IN:
+  1. Go to: https://admin.mcsnetwork.co.uk/admin/login
+  2. Enter your Admin email address and password.
+  3. Click Sign In.
+
+TIP — DARK / LIGHT THEME:
+  You can switch the Admin Dashboard between Dark Mode and Light Mode using
+  the theme toggle in the top header. Your preference is saved automatically.
+
+HOW TO ADD ADDITIONAL ADMIN OR HEAD ENGINEER LOGINS:
+  1. In the left menu, click "Admin Users".
+  2. Fill in the "Create Admin Account" form:
+       - Full Name
+       - Email Address
+       - Role:
+           * "Super Admin" = Full access to everything
+           * "Admin"       = Admin dashboard access
+       - Password & Confirm Password (at least 8 characters)
+  3. Click "Create Admin".
+  4. The new person can log in immediately at /admin/login.
+
+HOW TO DEACTIVATE OR DELETE AN ADMIN:
+  - In "Admin Users", click "Deactivate" to temporarily block someone's login,
+    or "Delete" to remove their account.
+  - Safety lock: The system will never let you deactivate or delete your own
+    currently logged-in account by mistake.
+
+
+================================================================================
+3. EDITING WEBSITE TEXT, IMAGES & LEGAL PAGES (CMS GUIDE)
+================================================================================
+
+Almost every heading, paragraph, button label, image, and legal page on
+mcsnetwork.co.uk can be edited without a developer.
+
+HOW TO EDIT ANY PAGE:
+  1. In the Admin Dashboard left menu, click "Content" (Website Content).
+  2. You will see a list of all pages on your website, including:
+       - Landing Page (Homepage)
+       - Global Layout (Header logo & Footer text/links)
+       - About Us
+       - Services
+       - Engineer Training
+       - Contact
+       - Booking Wizard
+       - Terms & Services (Legal Page)
+       - Privacy Policy (Legal Page)
+  3. Click "Edit" next to the page you want to change.
+  4. Scroll to the section you want to update (for example: "Hero",
+     "Feature Strip", "Main Site Footer", etc.).
+  5. Edit the text, button label, or image.
+  6. Click "Save Changes" at the bottom of the page.
+  7. Your live website updates automatically within a few seconds.
+
+COMMON CONTENT EDITS YOU MAY WANT TO MAKE:
+  - Homepage Hero Headline & Selling Points ("You get a video of your whole
+    service", "Launching across Scotland, coming soon UK-wide"):
+      Go to: Admin -> Content -> Landing Page (Homepage) -> Hero & Feature Strip.
+  - Footer Description, Address & Coverage Text:
+      Go to: Admin -> Content -> Global Layout -> Main Site Footer.
+  - About Us Metrics (e.g. "Approved Workshop Scheme"):
+      Go to: Admin -> Content -> About Us.
+  - Contact Page Text & Coverage Area:
+      Go to: Admin -> Content -> Contact.
+
+UPDATING YOUR LEGAL PAGES (TERMS & SERVICES AND PRIVACY POLICY):
+  1. Go to: Admin -> Content.
+  2. Open "Terms & Services" (or "Privacy Policy").
+  3. Replace the placeholder wording with your solicitor-approved text
+     (including MCS Network Ltd, Scottish company registration number, ICO
+     details, and your cancellation/refund policy).
+  4. Click "Save Changes".
+  5. Both pages are automatically linked at the bottom-right of your website
+     footer.
+
+Note: If you want to change the Facebook or Instagram icons in the footer,
+those are managed under Admin -> Settings -> General (see Section 6 below).
+
+
+================================================================================
+4. MANAGING SERVICES & PRICES (INCLUDING TWIN AXLE CARAVAN)
+================================================================================
+
+Your platform includes:
+  - Motorhome Habitation Check
+  - Caravan Servicing
+  - Twin Axle Caravan Servicing (follows the exact same caravan booking and
+    inspection pathway, with its own editable price and description)
+  - Gas Safety Checks
+  - Electrical Checks
+  - Water & Damp Checks
+  - Repairs
+
+HOW TO CHANGE A SERVICE PRICE, DESCRIPTION OR TURN IT ON/OFF:
+  1. In the left menu, click "Services".
+  2. Find the service you want to update (e.g., "Twin Axle Caravan Servicing").
+  3. You can edit:
+       - Subtitle & Short Description (shown on cards)
+       - Full Description
+       - Price From (£) — e.g., 260.00 or 320.00
+       - "Price is TBC" checkbox (if checked, shows "Price TBC" instead of £)
+       - Duration (in minutes) — e.g., 180 or 240
+       - Feature bullet points (one bullet point per line)
+       - Service Image (upload a new image or paste an image URL)
+       - Button Text (e.g., "Book This Service")
+       - Featured / Active checkboxes:
+           * Untick "Active" to hide a service from the website & booking form.
+           * Tick "Active" to make it live again.
+  4. Click "Save" on that service card.
+  5. Changes appear immediately on the Homepage, Services page, and Booking
+     Wizard.
+
+
+================================================================================
+5. MANAGING NEWS ARTICLES & NEWSLETTER SUBSCRIBERS
+================================================================================
+
+DELETING DEMO ARTICLES & PUBLISHING REAL NEWS:
+  1. In the left menu, click "News".
+  2. To delete any demo/placeholder article (such as "South West expansion"
+     or "Day in the Life"), click "Delete" next to that article.
+  3. To write a new article, click "+ New Article":
+       - Enter Title, Category, Summary, Full Content, and Cover Image.
+       - Set Status to "Published" (or "Draft" to save without showing live).
+       - Click "Save".
+
+MANAGING NEWSLETTER SUBSCRIBERS:
+  1. In the left menu, click "Subscribers".
+  2. View everyone who signed up for updates on the website.
+  3. You can send a newsletter broadcast email to all active subscribers
+     directly from this page.
+
+
+================================================================================
+6. SETTINGS GUIDE (COMPANY DETAILS, EMAILS, POSTCODES, SOCIAL, STRIPE)
+================================================================================
+
+Click "Settings" in the left menu. It has 4 tabs:
+
+--------------------------------------------------------------------------------
+TAB 1: GENERAL & ECONOMICS
+--------------------------------------------------------------------------------
+
+A. COMPANY BRANDING & AUTOMATED EMAIL DETAILS
+   Every automated email sent by your website (booking confirmations, job
+   allocations, completed reports, password resets, contact notifications)
+   pulls its branding straight from these fields — nothing is hardcoded:
+
+   - Company Name                : e.g. MCS Network Ltd
+   - Company Registration Number : Your Scottish company number (e.g. SC123456)
+   - Registered Country          : Scotland
+   - Registered Address          : Your registered office address
+   - Email Footer Tagline        : Short line shown in email footers
+   - Email Logo URL              : Leave BLANK to automatically use your
+                                   official uploaded logo (/logo.png), or paste
+                                   a full https:// image URL to override it.
+   - Support Email               : e.g. info@mcsnetwork.co.uk
+   - Support Phone Number        : 0330 127 6009
+   - Office Hours Display        : Shown on the website
+
+   Whenever you update any of these and click Save, EVERY future automated
+   email immediately updates its logo, phone number, and Scottish footer line.
+
+B. SOCIAL MEDIA ICONS (FOOTER)
+   - Facebook Page URL : Pre-filled with https://www.facebook.com/mcsnetworkuk
+   - Instagram URL     : Pre-filled with your Instagram link
+   Update either link anytime and the icons in your website footer update
+   automatically.
+
+C. UK POSTCODE ADDRESS LOOKUP (IDEAL POSTCODES API KEY)
+   How postcode lookup works on the Booking page:
+   - By default (free, no key needed): "Find address" uses postcodes.io to
+     validate any UK postcode and auto-fill the customer's Town / City, and
+     the customer types their house number and street.
+   - To enable the full UK house-by-house address dropdown:
+       1. Go to https://ideal-postcodes.co.uk and create an account.
+       2. In your Ideal Postcodes dashboard, copy your API Key (starts with
+          "ak_...").
+       3. Paste it into "UK Postcode Address-List API Key (Ideal Postcodes)"
+          under Admin -> Settings -> General, and click Save.
+       4. The key is stored encrypted. Leave the box blank on future saves
+          to keep your saved key unchanged.
+
+D. UNCOVERED POSTCODE BEHAVIOUR (SCOTLAND LAUNCH COVERAGE GATE)
+   Controls what happens if a customer types a postcode outside every active
+   engineer's travel radius (for example, someone in Bristol while you are
+   launching in Scotland):
+   - "Strict engineer radius only" (RECOMMENDED FOR SCOTLAND LAUNCH):
+       Blocks bookings outside active engineers' radii and displays a polite
+       message with your phone number instead of taking payment.
+   - "Allow nationwide dispatch fallback":
+       Allows bookings anywhere in mainland UK (creating an unassigned job
+       in Admin for manual dispatch).
+
+E. BOOKING RULES, COMMISSION & NOTIFICATION EMAIL
+   - Platform Fee (%)           : Your commission percentage (default 15%)
+   - Minimum Payout Amount (£)  : Minimum balance engineers need to withdraw
+   - Minimum Days Notice        : Earliest day from today a customer can book
+   - Maximum Days Advance       : How far ahead customers can book
+   - Admin Notification Email   : Where contact form inquiries and engineer
+                                  job-declined alerts are emailed (e.g.
+                                  info@mcsnetwork.co.uk).
+
+--------------------------------------------------------------------------------
+TAB 2: MAIL & SMTP RELAY
+--------------------------------------------------------------------------------
+  - Shows your outgoing email server (SMTP) settings.
+  - Use the "Send Test Email" box to email yourself at any time and verify
+    that your logo, phone number (0330 127 6009), and "Registered in Scotland"
+    footer look right in your inbox.
+
+--------------------------------------------------------------------------------
+TAB 3: STRIPE PAYMENT GATEWAY
+--------------------------------------------------------------------------------
+  - Mode: Switch between "Test" (fake test cards) and "Live" (real customer
+    payments).
+  - Enter your Live Publishable Key (pk_live_...), Live Secret Key (sk_live_...),
+    and Live Webhook Secret (whsec_...) when ready to go live.
+  - Click "Test Stripe Connection" to confirm Stripe is connected cleanly.
+
+--------------------------------------------------------------------------------
+TAB 4: ADMIN PASSWORD
+--------------------------------------------------------------------------------
+  - Change your own Super Admin password at any time.
+
+
+================================================================================
+7. MANAGING BOOKINGS, JOBS, VIDEOS & HEAD ENGINEER SIGN-OFF
+================================================================================
+
+VIEWING & ASSIGNING BOOKINGS:
+  1. Click "Bookings" in the left menu.
+  2. Click any booking to see customer contact details, vehicle details,
+     selected service(s), payment status, and assigned engineer.
+  3. You can manually assign or reassign an engineer from the booking page
+     (this automatically emails both the customer and the engineer).
+
+JOBS & HEAD ENGINEER VERIFICATION / SIGN-OFF:
+  1. Click "Jobs" in the left menu.
+  2. Use the filter tabs at the top to view:
+       - All Jobs
+       - New / Dispatched
+       - Accepted
+       - In Progress
+       - Awaiting Verification   <-- Use this tab for jobs waiting on sign-off!
+       - Completed
+       - Cancelled
+  3. Click on any job to open the Job Detail page.
+
+WATCHING ENGINEER VIDEOS & VIEWING PHOTOS:
+  - Scroll down to "On-Site Photo & Video Evidence".
+  - Videos appear with a built-in video player (press Play, pause, or go
+    fullscreen right inside the page) AND an "Open" button to open the video
+    in a new browser tab.
+  - Click any photo thumbnail to open it full-size in a new tab.
+
+APPROVING OR REJECTING A JOB (HEAD ENGINEER VERIFICATION):
+  - At the top of the Job Detail page, you will see the "Job Verification"
+    panel:
+      * Click "Approve" to mark the job verified & signed off (records who
+        approved it and the exact date/time).
+      * Or type a reason into "Reason for rejection" and click "Reject" to
+        send the job back to the engineer ("In Progress") with your feedback.
+  - For Repair jobs with repair proof uploaded, a dedicated "Repair Sign-Off"
+    button also appears to verify repair proof and release engineer funds.
+
+DOWNLOADING & EMAILING THE INSPECTION REPORT PDF TO THE CUSTOMER:
+  1. On the Job Detail page, click "Download PDF" to view or save the official
+     inspection certificate (including damp survey readings and diagram).
+  2. Click "Email Report to Customer":
+       - Confirm or edit the customer's email address.
+       - Optionally add a personal note (shown in a green highlight box in the
+         customer's email).
+       - Click "Send Report to Customer".
+  3. The popup closes automatically, a green confirmation banner appears at
+     the top ("Inspection report successfully emailed to ..."), and the
+     inspection card updates with the exact email address and date/time sent.
+
+
+================================================================================
+8. MANAGING ENGINEERS, COVERAGE AREAS & QR CODES
+================================================================================
+
+HOW POSTCODE-TO-ENGINEER MATCHING WORKS:
+  - Every engineer has a Base Postcode and a Travel Radius (in miles).
+  - When a customer enters their postcode during booking, the system looks up
+    the customer's location and measures the exact distance to every active
+    engineer.
+  - Active engineers whose travel radius covers that postcode are matched
+    (closest engineer first), respecting each engineer's weekly working hours
+    and any individual dates they blocked off.
+
+HOW TO EDIT AN ENGINEER'S LOCATION OR RADIUS FROM ADMIN:
+  1. Click "Engineers" in the left menu, then click on the engineer's name.
+  2. Find the "Coverage Area & Base Location" box.
+  3. Update:
+       - Base Postcode (e.g. G40 2AA or EH1 1YZ)
+       - Service Area Label (e.g. Glasgow & Central Belt)
+       - Radius (Miles) (e.g. 40)
+  4. Click "Save Location".
+  5. The system automatically looks up the new map coordinates for that
+     postcode via postcodes.io so customer postcode matching updates right away.
+
+HOW ENGINEER QR CODES WORK (AND HOW TO GET MORE FOR FUTURE ENGINEERS):
+  - Automatic creation: You NEVER have to make QR codes manually. Every time
+    you approve a new engineer application, the system automatically creates
+    their permanent booking link (https://mcsnetwork.co.uk/book/engineer-name)
+    and QR code.
+  - Where to download them:
+      1) In Admin -> Engineers -> click any Engineer -> on the right side,
+         click "Download QR Code PNG" (ready to print on flyers, vans, or
+         business cards).
+      2) Each engineer can also download their own QR code anytime inside
+         their Engineer Portal under "Booking Link".
+  - Do QR codes expire?
+      NO. QR codes never expire and have no time limit as long as the engineer
+      is active.
+  - What happens when a customer scans an engineer's QR code?
+      It opens the booking form linked specifically to that engineer, shows
+      that engineer's diary/available dates, and automatically assigns the
+      paid booking to that engineer.
+
+SUSPENDING OR REACTIVATING AN ENGINEER:
+  - On the Engineer Detail page, toggle their status between "Active" and
+    "Suspended". Suspended engineers cannot log in and will not receive new
+    bookings.
+
+
+================================================================================
+9. REVIEWING ENGINEER APPLICATIONS, PAYOUTS, REVIEWS & INQUIRIES
+================================================================================
+
+ENGINEER APPLICATIONS ("Applications" in left menu):
+  - When an engineer applies on your website, their details appear here.
+  - Click an application to review their experience, postcode, and radius.
+  - Click "Approve" to automatically:
+      1) Create their Engineer Portal account
+      2) Geocode their postcode for job matching
+      3) Generate their permanent QR code & booking link
+      4) Email them a welcome & onboarding link to set their password
+  - Click "Reject" (with optional notes) to decline the application and notify
+    them by email.
+
+PAYOUTS ("Payouts" in left menu):
+  - Engineers can request payouts once they earn over your Minimum Payout
+    Amount.
+  - Click "Approve" once you have paid the engineer (deducts from their
+    available balance and emails them a payout receipt), or "Reject" to
+    decline.
+
+REVIEWS ("Reviews" in left menu):
+  - After a job completes, customers receive a verified review link.
+  - Review submissions appear here where you can Publish, Hide, or Delete any
+    review before/after it appears on the public Reviews page.
+
+CONTACT FORM INQUIRIES ("Inquiries" in left menu):
+  - Every message submitted on your website's Contact page is:
+      1) Saved here in Admin -> Inquiries (where you can mark it Resolved or
+         delete spam).
+      2) Emailed immediately to your Admin Notification Email (set in
+         Admin -> Settings -> General).
+  - Simply hit "Reply" in your normal email inbox (Outlook/Gmail/Apple Mail)
+    — the Reply-To address is automatically set to the customer's email!
+
+
+================================================================================
+10. AUTOMATED EMAILS CHEAT SHEET (WHO GETS EMAILED & WHEN)
+================================================================================
+
+  EVENT                                   WHO GETS EMAILED
+  ------------------------------------------------------------------------------
+  Customer submits Contact form        -> Admin Notification Email (with
+                                          Reply-To set to customer)
+  Customer completes Booking payment   -> Customer (Booking Confirmed)
+                                       -> Matched Engineer (Job Assigned)
+  Admin manually assigns an Engineer   -> Customer (Engineer Assigned)
+                                       -> Engineer (Job Assigned)
+  Engineer accepts a Job               -> Customer (Engineer Accepted)
+  Engineer declines a Job              -> Admin Notification Email (Alert with
+                                          reason & direct link to reassign)
+  Job completed                        -> Customer (Job Completed + review link)
+  Admin emails Inspection Report       -> Customer (PDF Certificate attached)
+  Repair Quote sent / paid / complete  -> Customer & Engineer at each stage
+  Engineer applies to join             -> Applicant (Application Received)
+  Admin approves / rejects Applicant   -> Applicant (Welcome / Rejected email)
+  Admin approves Payout                -> Engineer (Payout Processed receipt)
+  Payment fails or is refunded         -> Customer (Failed / Refunded notice)
+  Newsletter signup                    -> Subscriber (Welcome email)
+
+Every single email automatically uses your official logo, phone number, email,
+and Scottish company registration footer from Admin -> Settings -> General.
+
+
+================================================================================
+11. QUICK OVERVIEW OF THE ENGINEER PORTAL
+================================================================================
+
+If an engineer ever asks you how to use their portal (mcsnetwork.co.uk/login):
+
+  - Dashboard      : Shows upcoming jobs, earnings summary, and quick actions.
+  - My Jobs        : Accept or decline new jobs, start a job, complete the
+                     digital inspection form (vehicle details, checklist,
+                     damp meter readings & diagram, tyre/torque checks,
+                     customer & engineer signatures), upload photos and videos
+                     (up to 2 GB — uploaded automatically in chunks so large
+                     videos succeed reliably), and submit repair quotes.
+  - Schedule       : Set standard weekly working hours (Mon-Sun) AND click the
+                     pencil icon on any individual date up to 12 weeks ahead
+                     to block off holidays or change hours for that single day.
+  - Earnings       : View job earnings ledger and request payouts.
+  - Profile        : Update bio, phone, base postcode, service area, travel
+                     radius, and password.
+  - Booking Link   : Copy their personal booking link or download their QR code.
+
+
+================================================================================
+12. GO-LIVE LAUNCH CHECKLIST (DO THESE STEPS BEFORE GOING LIVE)
+================================================================================
+
+  [ ] 1. Admin -> Settings -> General:
+         - Confirm Company Name, Support Email (info@mcsnetwork.co.uk), and
+           Support Phone (0330 127 6009).
+         - Enter your Scottish Company Registration Number & Registered Address.
+         - Confirm Admin Notification Email (info@mcsnetwork.co.uk).
+         - Confirm Facebook & Instagram URLs.
+         - Paste your Ideal Postcodes UK API key (from ideal-postcodes.co.uk)
+           to turn on the full house-by-house UK address dropdown.
+         - Set "Uncovered Postcode Behaviour" to "Strict engineer radius only"
+           for your Scotland launch.
+         - Click Save.
+
+  [ ] 2. Admin -> Settings -> Mail & SMTP Relay:
+         - Send a Test Email to yourself and verify the logo, phone number,
+           and Scottish registration footer look perfect.
+
+  [ ] 3. Admin -> Settings -> Stripe Payment Gateway:
+         - Switch Mode from "Test" to "Live", enter your Live Stripe keys and
+           webhook secret, save, and click "Test Stripe Connection".
+
+  [ ] 4. Admin -> Content:
+         - Replace placeholder text on "Terms & Services" and "Privacy Policy"
+           with your solicitor-approved legal copy.
+         - Check Homepage Hero & Footer copy to ensure everything matches your
+           Scotland launch wording.
+
+  [ ] 5. Admin -> News:
+         - Delete or unpublish any demo articles you do not want live.
+
+  [ ] 6. Admin -> Services:
+         - Confirm the final price and description for Motorhome Habitation
+           Check, Caravan Servicing, and Twin Axle Caravan Servicing.
+
+  [ ] 7. Admin -> Engineers:
+         - Confirm each active engineer has the correct Base Postcode, Radius,
+           and Active status, and download their QR code PNGs if needed.
+
+
+================================================================================
+13. TROUBLESHOOTING & COMMON QUESTIONS
+================================================================================
+
+Q: I updated a page or setting, why don't I see it on the website yet?
+A: Click Save in the Admin Panel, wait 5 seconds, and hard-refresh the website
+   (Ctrl+Shift+R on Windows or Cmd+Shift+R on Mac).
+
+Q: Postcode "Find address" fills in the Town, but no street dropdown appears.
+A: Check Admin -> Settings -> General -> "UK Postcode Address-List API Key
+   (Ideal Postcodes)". Make sure your key from ideal-postcodes.co.uk is saved
+   and that your Ideal Postcodes account has lookup credits available.
+
+Q: A customer says their postcode isn't covered.
+A: Check Admin -> Engineers to confirm you have an Active engineer whose Base
+   Postcode + Travel Radius covers that customer's postcode (or check
+   Admin -> Settings -> General -> "Uncovered Postcode Behaviour").
+
+Q: An engineer forgot their password.
+A: They can click "Forgot Password" on https://mcsnetwork.co.uk/login to get
+   an instant password reset email.
+
+Q: I want to add another manager or head engineer to the Admin Panel.
+A: Go to Admin -> Admin Users -> fill in the Create Admin Account form and
+   click Create Admin.
+
+================================================================================
+                         END OF USER MANUAL
+================================================================================

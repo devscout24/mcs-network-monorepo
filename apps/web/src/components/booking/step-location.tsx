@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 export interface StepLocationProps {
   location: BookingLocation;
   selectedServices: readonly BookingServiceOption[];
+  engineerSlug?: string;
   onUpdateLocation: (fields: Partial<BookingLocation>) => void;
   onCoverageResult?: (result: CoverageCheckResult) => void;
   onContinue: () => void;
@@ -39,6 +40,7 @@ export interface StepLocationProps {
 export function StepLocation({
   location,
   selectedServices,
+  engineerSlug,
   onUpdateLocation,
   onCoverageResult,
   onContinue,
@@ -91,7 +93,7 @@ export function StepLocation({
     setCoverageStatus("checking");
     const timeoutId = setTimeout(async () => {
       try {
-        const result = await bookingService.checkAvailability(cleanPostcode);
+        const result = await bookingService.checkAvailability(cleanPostcode, engineerSlug);
         setCoverageResult(result);
         setCoverageStatus(result.covered ? "covered" : "uncovered");
         if (onCoverageResult) {
@@ -104,7 +106,7 @@ export function StepLocation({
     }, 600);
 
     return () => clearTimeout(timeoutId);
-  }, [location.postcode, onCoverageResult]);
+  }, [location.postcode, engineerSlug, onCoverageResult]);
 
   const isPostcodeFormatValid =
     location.postcode.trim().length >= 4 &&

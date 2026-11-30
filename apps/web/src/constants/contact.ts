@@ -88,7 +88,7 @@ export const CONTACT_PANEL_ITEMS: readonly ContactPanelItem[] = [
   {
     id: "coverage",
     label: "COVERAGE",
-    value: "Nationwide UK Service",
+    value: "Launching across Scotland, coming soon UK-wide",
     iconSrc: "/assets/icons/contact-coverage.svg",
     iconAlt: "Coverage Map Pin Icon",
     iconName: "map-pin",
@@ -104,7 +104,7 @@ export const CONTACT_PANEL_ITEMS: readonly ContactPanelItem[] = [
 ] as const;
 
 /** Map placeholder label (Figma node 502:6558). */
-export const CONTACT_MAP_LABEL = "Nationwide UK Coverage Map" as const;
+export const CONTACT_MAP_LABEL = "Scotland Launch Coverage (Expanding UK-Wide)" as const;
 
 /** Aggregate Contact page fallback data. */
 export const CONTACT_PAGE_DATA: ContactPageData = {

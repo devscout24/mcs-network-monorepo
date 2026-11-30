@@ -25,6 +25,9 @@ class SiteSettingSeeder extends Seeder
             ['key' => 'company_tagline', 'value' => 'Motorhome and caravan servicing across the UK. Certified engineers, booked and paid online.', 'group' => 'general'],
             ['key' => 'company_registered_address', 'value' => '', 'group' => 'general'],
             ['key' => 'email_logo_url', 'value' => '', 'group' => 'general'],
+            ['key' => 'social_facebook_url', 'value' => 'https://www.facebook.com/mcsnetworkuk', 'group' => 'general'],
+            ['key' => 'social_instagram_url', 'value' => 'https://www.instagram.com/mcsnetworkuk?cnvx=Y3h5OGl3M3dkYXo3&utm_source=qr', 'group' => 'general'],
+            ['key' => 'allow_nationwide_fallback', 'value' => 'true', 'group' => 'booking'],
             ['key' => 'office_hours', 'value' => 'Mon - Fri: 8:00 AM - 6:00 PM', 'group' => 'general'],
             ['key' => 'emergency_phone', 'value' => '07700 900999', 'group' => 'general'],
 

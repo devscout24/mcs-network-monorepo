@@ -43,7 +43,7 @@ class ServiceSeeder extends Seeder
                 'name' => 'Caravan Servicing',
                 'slug' => 'caravan-servicing',
                 'subtitle' => 'Tourer annual service & damp inspection',
-                'short_description' => 'Full caravan servicing including chassis, running gear, and damp testing to AWS standards.',
+                'short_description' => 'Full caravan servicing including chassis, running gear, and damp testing to Approved Workshop Scheme (AWS) standards.',
                 'description' => 'Comprehensive annual service for touring caravans. Certified mobile engineers inspect chassis, running gear, braking system, tyres, gas, electrical, water, and full damp testing.',
                 'price_from' => 260.00,
                 'price_is_tbc' => false,

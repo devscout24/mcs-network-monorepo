@@ -179,6 +179,19 @@ class EngineerJobController extends Controller
             'reason' => $reason,
         ]);
 
+        // Notify Admin immediately so the declined job can be reassigned
+        try {
+            $adminEmail = \App\Models\SiteSetting::get('admin_notification_email')
+                ?: \App\Support\Company::email();
+            if (!empty($adminEmail)) {
+                $job->loadMissing(['booking']);
+                $engineer?->loadMissing(['user']);
+                Mail::to($adminEmail)->send(new \App\Mail\EngineerJobDeclinedAdminMail($job, $engineer, $reason));
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Failed to dispatch EngineerJobDeclinedAdminMail for job #{$job->id}: " . $e->getMessage());
+        }
+
         return $this->successResponse(null, 'Job declined and returned to dispatch pool.');
     }
 

@@ -214,16 +214,18 @@ class PageContentResolver
             });
 
         $headerData = [
-            'logo_url' => $headerSection?->metadata['logo_url'] ?? ($headerSection->background_image ?? '/assets/logo.svg'),
+            'logo_url' => $headerSection?->metadata['logo_url'] ?? ($headerSection->background_image ?? '/logo.png'),
             'alt_text' => $headerSection?->metadata['alt_text'] ?? 'MCS Network',
         ];
 
         // Format services items so each item has both 'href' and 'url'
         $rawServices = $footerSection->items ?? [
-            ['label' => 'Habitation Checks & Caravan Servicing', 'url' => '/services#habitation'],
-            ['label' => 'Gas Safety Checks', 'url' => '/services#gas'],
-            ['label' => 'Electrical Checks', 'url' => '/services#electrical'],
-            ['label' => 'Water & Damp Checks', 'url' => '/services#damp'],
+            ['label' => 'Motorhome Habitation Check', 'url' => '/services#motorhome-habitation-check'],
+            ['label' => 'Caravan Servicing', 'url' => '/services#caravan-servicing'],
+            ['label' => 'Twin Axle Caravan Servicing', 'url' => '/services#twin-axle-caravan-servicing'],
+            ['label' => 'Gas Safety Checks', 'url' => '/services#gas-safety-checks'],
+            ['label' => 'Electrical Checks', 'url' => '/services#electrical-checks'],
+            ['label' => 'Water & Damp Checks', 'url' => '/services#water-damp-checks'],
             ['label' => 'Repairs', 'url' => '/services#repairs'],
         ];
 
@@ -248,10 +250,15 @@ class PageContentResolver
 
         $contactInfo = [
             'title' => $footerSection?->metadata['contact_title'] ?? 'Contact Us',
-            'phone' => $footerSection?->metadata['phone'] ?? '0330 127 6009',
-            'email' => $footerSection?->metadata['email'] ?? 'info@mcsnetwork.co.uk',
-            'coverage' => $footerSection?->metadata['coverage'] ?? 'Nationwide UK Service',
+            'phone' => $footerSection?->metadata['phone'] ?? (\App\Models\SiteSetting::get('contact_phone', '0330 127 6009')),
+            'email' => $footerSection?->metadata['email'] ?? (\App\Models\SiteSetting::get('contact_email', 'info@mcsnetwork.co.uk')),
+            'coverage' => $footerSection?->metadata['coverage'] ?? 'Launching across Scotland, coming soon UK-wide',
             'address' => $addressLines,
+        ];
+
+        $socialLinks = [
+            'facebook' => (string) \App\Models\SiteSetting::get('social_facebook_url', 'https://www.facebook.com/mcsnetworkuk'),
+            'instagram' => (string) \App\Models\SiteSetting::get('social_instagram_url', 'https://www.instagram.com/mcsnetworkuk?cnvx=Y3h5OGl3M3dkYXo3&utm_source=qr'),
         ];
 
         $quickLinks = [
@@ -267,9 +274,9 @@ class PageContentResolver
         ];
 
         $footerData = [
-            'footer_logo' => $footerSection?->metadata['footer_logo'] ?? ($footerSection->background_image ?? '/assets/logo-white.svg'),
-            'short_description' => $footerSection?->metadata['short_description'] ?? ($footerSection->description ?? 'Professional motorhome and caravan servicing across the UK.'),
-            'description' => $footerSection?->metadata['short_description'] ?? ($footerSection->description ?? 'Professional motorhome and caravan servicing across the UK.'),
+            'footer_logo' => $footerSection?->metadata['footer_logo'] ?? ($footerSection->background_image ?? '/logo.png'),
+            'short_description' => $footerSection?->metadata['short_description'] ?? ($footerSection->description ?? 'Certified mobile motorhome and caravan servicing with full video walk-throughs and digital reports — launching across Scotland, coming soon UK-wide.'),
+            'description' => $footerSection?->metadata['short_description'] ?? ($footerSection->description ?? 'Certified mobile motorhome and caravan servicing with full video walk-throughs and digital reports — launching across Scotland, coming soon UK-wide.'),
             'services' => $servicesList,
             'servicesLinks' => [
                 'title' => 'Services',
@@ -278,6 +285,7 @@ class PageContentResolver
             'quickLinks' => $quickLinks,
             'contact' => $contactInfo,
             'contactInfo' => $contactInfo,
+            'socialLinks' => $socialLinks,
             'copyright_text' => $footerSection?->metadata['copyright_text'] ?? ($footerSection->subtitle ?? '© ' . date('Y') . ' MCS Network. All rights reserved.'),
             'copyright' => $footerSection?->metadata['copyright_text'] ?? ($footerSection->subtitle ?? '© ' . date('Y') . ' MCS Network. All rights reserved.'),
             'dynamic_pages' => $dynamicPages,

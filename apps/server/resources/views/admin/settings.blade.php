@@ -226,6 +226,25 @@
                         <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Office Hours Display</label>
                         <input type="text" name="office_hours" value="{{ old('office_hours', $settings['office_hours'] ?? 'Mon - Fri: 8:00 AM - 6:00 PM, Sat: 9:00 AM - 1:00 PM') }}" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
                     </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Facebook Page URL (Footer Icon)</label>
+                        <input type="url" name="social_facebook_url" value="{{ old('social_facebook_url', $settings['social_facebook_url'] ?? 'https://www.facebook.com/mcsnetworkuk') }}" placeholder="https://www.facebook.com/mcsnetworkuk" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Instagram URL (Footer Icon)</label>
+                        <input type="url" name="social_instagram_url" value="{{ old('social_instagram_url', $settings['social_instagram_url'] ?? 'https://www.instagram.com/mcsnetworkuk?cnvx=Y3h5OGl3M3dkYXo3&utm_source=qr') }}" placeholder="https://www.instagram.com/mcsnetworkuk" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Uncovered Postcode Behaviour (Coverage Gate)</label>
+                        <select name="allow_nationwide_fallback" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="true" {{ ($settings['allow_nationwide_fallback'] ?? 'true') === 'true' ? 'selected' : '' }}>Allow nationwide dispatch fallback when no local engineer covers the postcode</option>
+                            <option value="false" {{ ($settings['allow_nationwide_fallback'] ?? 'true') === 'false' ? 'selected' : '' }}>Strict engineer radius only — block uncovered postcodes (recommended for Scotland launch)</option>
+                        </select>
+                        <p class="text-[11px] text-slate-500 mt-1">Switch to Strict mode during your Scotland launch to prevent customers in uncovered regions (e.g. Bristol) from completing paid bookings.</p>
+                    </div>
                 </div>
             </div>
 

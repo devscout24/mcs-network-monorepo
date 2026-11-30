@@ -1,4 +1,4 @@
-import type { FooterColumn, FooterContactInfo, FooterLink } from "./footer";
+import type { FooterColumn, FooterContactInfo, FooterLink, FooterSocialLinks } from "./footer";
 
 export interface GlobalHeaderData {
   logo_url?: string;
@@ -18,6 +18,7 @@ export interface GlobalFooterData {
   copyright?: string;
   dynamic_pages?: Array<FooterLink & { id?: number; title?: string; slug?: string }>;
   legalLinks?: Array<FooterLink & { id?: number; title?: string; slug?: string }>;
+  socialLinks?: FooterSocialLinks;
 }
 
 export interface GlobalContentData {

@@ -45,8 +45,13 @@ export function ModernServiceCard({
         className
       )}
     >
-      {/* Anchor alias for #damp */}
-      {service.id === "water-damp" && <span id="damp" className="scroll-mt-24 sr-only" />}
+      {/* Anchor aliases so both legacy (#habitation, #gas, #electrical, #damp) and slug links scroll cleanly */}
+      {service.id === "motorhome-habitation-check" && <span id="habitation" className="scroll-mt-24 sr-only" />}
+      {service.id === "gas-safety-checks" && <span id="gas" className="scroll-mt-24 sr-only" />}
+      {service.id === "electrical-checks" && <span id="electrical" className="scroll-mt-24 sr-only" />}
+      {(service.id === "water-damp" || service.id === "water-damp-checks") && (
+        <span id="damp" className="scroll-mt-24 sr-only" />
+      )}
 
       {/* Top Green Accent Bar (Figma node 440:406: 4px height inset) */}
       <div className="px-6 sm:px-7 pt-3">

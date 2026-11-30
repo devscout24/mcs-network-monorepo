@@ -31,3 +31,9 @@ export interface FooterContactInfo {
   /** Physical office/business address lines or formatted address string. */
   address?: readonly string[] | string;
 }
+
+/** Social media profile links displayed in the footer. */
+export interface FooterSocialLinks {
+  facebook?: string;
+  instagram?: string;
+}

@@ -54,6 +54,7 @@ class CheckAvailabilityRequest extends FormRequest
     {
         return [
             'postcode' => ['required', 'string', 'min:2', 'max:15'],
+            'engineer_slug' => ['nullable', 'string', 'max:100'],
             'service_ids' => ['nullable', 'array'],
             'service_ids.*' => ['integer', 'exists:services,id'],
         ];

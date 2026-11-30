@@ -47,6 +47,7 @@ export default async function PublicLayout({
         servicesLinks={footer?.servicesLinks}
         contactInfo={footer?.contactInfo}
         legalLinks={footer?.legalLinks}
+        socialLinks={footer?.socialLinks}
         description={footer?.description || footer?.short_description}
         copyright={footer?.copyright || footer?.copyright_text}
       />

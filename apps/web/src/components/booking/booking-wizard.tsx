@@ -153,6 +153,7 @@ export function BookingWizard({
           <StepLocation
             location={formData.location}
             selectedServices={selectedServices}
+            engineerSlug={assignedEngineer?.id}
             onUpdateLocation={handleUpdateLocation}
             onCoverageResult={handleCoverageResult}
             onContinue={() => goToStep(3)}

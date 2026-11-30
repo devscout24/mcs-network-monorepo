@@ -21,17 +21,17 @@ export type {
 
 /** Homepage hero section copy. */
 export const HOMEPAGE_HERO: HeroContent = {
-  title: "NATIONWIDE MOTORHOME & CARAVAN SERVICING",
+  title: "MOBILE MOTORHOME & CARAVAN SERVICING",
   highlightText: "MOTORHOME & CARAVAN SERVICING",
-  tagline: "Professional, Reliable, Nationwide.",
+  tagline: "Launching across Scotland, coming soon UK-wide.",
   description:
-    "MCS Network provides expert motorhome and caravan servicing, habitation checks and repairs across the UK. Our trained engineers deliver quality you can trust, wherever you are.",
+    "Book online with certified mobile engineers — you get a video of your whole service and a full digital habitation check report, carried out at your location.",
   primaryCta: {
     label: "Book a Service",
     href: "/booking",
   },
   secondaryCta: {
-    label: "Find an Engineer",
+    label: "View Services",
     href: "/services",
   },
   backgroundImage: "/images/home-hero-bg.png",
@@ -43,30 +43,30 @@ export const HOMEPAGE_FEATURES: readonly FeatureStripItem[] = [
   {
     id: "qualified-engineers",
     title: "QUALIFIED ENGINEERS",
-    description: "Fully trained and certified professionals.",
+    description: "Certified engineers working to Approved Workshop Scheme (AWS) standards.",
     iconSrc: "/assets/qualified-engineers.svg",
     iconAlt: "Qualified Engineers Shield Icon",
   },
   {
-    id: "nationwide-coverage",
-    title: "NATIONWIDE COVERAGE",
-    description: "Local engineers working across the UK.",
-    iconSrc: "/assets/nationwide-coverage.svg",
-    iconAlt: "Nationwide Coverage Map Check Icon",
+    id: "video-of-service",
+    title: "VIDEO OF YOUR SERVICE",
+    description: "You get a video of your whole service plus a digital habitation report.",
+    iconSrc: "/assets/quality-assured.svg",
+    iconAlt: "Video Walk-Through & Digital Report Icon",
   },
   {
-    id: "quality-assured",
-    title: "QUALITY ASSURED",
-    description: "High standard you can rely on.",
-    iconSrc: "/assets/quality-assured.svg",
-    iconAlt: "Quality Assured Thumbs Up Icon",
+    id: "scotland-coverage",
+    title: "LAUNCHING IN SCOTLAND",
+    description: "Mobile engineers across Scotland, expanding UK-wide soon.",
+    iconSrc: "/assets/nationwide-coverage.svg",
+    iconAlt: "Scotland Coverage Map Check Icon",
   },
   {
     id: "convenient-service",
-    title: "CONVENIENT SERVICE",
-    description: "At your location when it suits you.",
+    title: "ONLINE BOOKING",
+    description: "Transparent pricing at your location when it suits you.",
     iconSrc: "/assets/convenient-service.svg",
-    iconAlt: "Convenient Service Clock Icon",
+    iconAlt: "Convenient Online Booking Icon",
   },
 ] as const;
 

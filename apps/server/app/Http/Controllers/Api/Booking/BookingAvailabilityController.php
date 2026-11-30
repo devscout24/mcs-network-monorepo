@@ -18,7 +18,10 @@ class BookingAvailabilityController extends Controller
      */
     public function check(CheckAvailabilityRequest $request): JsonResponse
     {
-        $result = $this->availabilityService->getAvailableSlots($request->postcode);
+        $result = $this->availabilityService->getAvailableSlots(
+            $request->postcode,
+            $request->input('engineer_slug')
+        );
 
         if (!$result['covered']) {
             return $this->errorResponse($result['message'], 404);

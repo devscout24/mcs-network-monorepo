@@ -40,10 +40,10 @@ export const ABOUT_STORY: StoryContent = {
 
 /** 4 primary statistical metrics displayed in the stats strip (Figma node 502:6635). */
 export const ABOUT_STATS: readonly StatItem[] = [
-  { id: "network", value: "UK-Wide", label: "Mobile Coverage" },
+  { id: "network", value: "Scotland", label: "Launching Now (UK Soon)" },
   { id: "certified", value: "100%", label: "Vetted & Certified" },
   { id: "insured", value: "£2M+", label: "Liability Cover" },
-  { id: "standards", value: "AWS", label: "Standard Procedures" },
+  { id: "standards", value: "AWS", label: "Approved Workshop Scheme" },
 ] as const;
 
 /** "What We Stand For" core values list (Figma node 502:6646). */

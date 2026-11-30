@@ -81,7 +81,7 @@ export const bookingService = {
     }
   },
 
-  async checkAvailability(postcode: string): Promise<CoverageCheckResult> {
+  async checkAvailability(postcode: string, engineerSlug?: string): Promise<CoverageCheckResult> {
     const cleanPostcode = postcode.trim().toUpperCase();
 
     if (!cleanPostcode || cleanPostcode.length < 2) {
@@ -94,7 +94,10 @@ export const bookingService = {
     try {
       const res = await apiClient<CoverageCheckResult>("/booking/check-availability", {
         method: "POST",
-        body: { postcode: cleanPostcode },
+        body: {
+          postcode: cleanPostcode,
+          ...(engineerSlug ? { engineer_slug: engineerSlug } : {}),
+        },
       });
 
       if (res && res.data) {
