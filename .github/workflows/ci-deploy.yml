@@ -296,8 +296,14 @@ jobs:
           fi
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          KEY_CONTENT="${DEPLOY_SSH_KEY//$'\r'/}"
+          KEY_CONTENT="${KEY_CONTENT//\\n/$'\n'}"
+          printf '%s\n' "$KEY_CONTENT" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key >/dev/null 2>&1; then
+            echo "::error::The deploy key is not a valid unencrypted SSH private key. Store the complete key with real or escaped newlines."
+            exit 1
+          fi
           if [ -n "$KNOWN_HOSTS" ]; then
             printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
@@ -367,8 +373,14 @@ jobs:
           fi
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          KEY_CONTENT="${DEPLOY_SSH_KEY//$'\r'/}"
+          KEY_CONTENT="${KEY_CONTENT//\\n/$'\n'}"
+          printf '%s\n' "$KEY_CONTENT" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key >/dev/null 2>&1; then
+            echo "::error::The deploy key is not a valid unencrypted SSH private key. Store the complete key with real or escaped newlines."
+            exit 1
+          fi
           if [ -n "$KNOWN_HOSTS" ]; then
             printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           else
