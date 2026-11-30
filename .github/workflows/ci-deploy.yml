@@ -300,8 +300,17 @@ jobs:
           KEY_CONTENT="${KEY_CONTENT//\\n/$'\n'}"
           printf '%s\n' "$KEY_CONTENT" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          if ! grep -Eq '^-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----$' ~/.ssh/deploy_key; then
+            DECODED_KEY="$(mktemp ~/.ssh/deploy_key.XXXXXX)"
+            if printf '%s' "$KEY_CONTENT" | base64 --decode > "$DECODED_KEY" 2>/dev/null &&
+              grep -Eq '^-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----$' "$DECODED_KEY"; then
+              mv "$DECODED_KEY" ~/.ssh/deploy_key
+            else
+              rm -f "$DECODED_KEY"
+            fi
+          fi
           if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key >/dev/null 2>&1; then
-            echo "::error::The deploy key is not a valid unencrypted SSH private key. Store the complete key with real or escaped newlines."
+            echo "::error::The deploy key is not a valid unencrypted SSH private key. Store the complete key with real or escaped newlines, or as Base64-encoded key content."
             exit 1
           fi
           if [ -n "$KNOWN_HOSTS" ]; then
