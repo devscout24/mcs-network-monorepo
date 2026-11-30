@@ -9,6 +9,13 @@ import { describe, it, expect, mock, beforeEach, afterEach } from "bun:test";
 import React from "react";
 import { renderComponent, cleanupDom, fireClick } from "../dom-helper";
 
+// Mock next/navigation
+mock.module("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(""),
+  useRouter: () => ({ push: mock(), replace: mock(), refresh: mock() }),
+  usePathname: () => "/dashboard/jobs/1/inspect",
+}));
+
 // Mock sonner toast
 const mockToast = {
   success: mock(),
