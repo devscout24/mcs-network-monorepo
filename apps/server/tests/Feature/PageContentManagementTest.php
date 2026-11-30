@@ -86,7 +86,7 @@ class PageContentManagementTest extends TestCase
             ]);
 
         $this->assertEquals(
-            'NATIONWIDE MOTORHOME & CARAVAN SERVICING',
+            'MOBILE MOTORHOME & CARAVAN SERVICING',
             $response->json('data.sections.hero.title')
         );
 
@@ -143,7 +143,7 @@ class PageContentManagementTest extends TestCase
                 'success' => true,
                 'data' => [
                     'section_key' => 'hero',
-                    'title' => 'NATIONWIDE MOTORHOME & CARAVAN SERVICING',
+                    'title' => 'MOBILE MOTORHOME & CARAVAN SERVICING',
                 ],
             ]);
     }
@@ -157,11 +157,11 @@ class PageContentManagementTest extends TestCase
                 'success' => true,
                 'data' => [
                     'header' => [
-                        'logo_url' => $this->assetUrl('assets/logo.svg'),
+                        'logo_url' => $this->assetUrl('logo.png'),
                     ],
                     'footer' => [
-                        'footer_logo' => $this->assetUrl('assets/logo-white.svg'),
-                        'short_description' => 'Professional motorhome and caravan servicing across the UK.',
+                        'footer_logo' => $this->assetUrl('logo.png'),
+                        'short_description' => 'Certified mobile motorhome and caravan servicing with full video walk-throughs and digital reports — launching across Scotland, coming soon UK-wide.',
                         'copyright_text' => '© 2026 MCS Network. All rights reserved.',
                     ],
                 ],
@@ -213,7 +213,7 @@ class PageContentManagementTest extends TestCase
         $this->assertEquals('Book a Service', $hero['primaryCta']['label']);
         $this->assertEquals('/booking', $hero['primaryCta']['href']);
         $this->assertArrayHasKey('secondaryCta', $hero);
-        $this->assertEquals('Find an Engineer', $hero['secondaryCta']['label']);
+        $this->assertEquals('View Services', $hero['secondaryCta']['label']);
         $this->assertEquals('/services', $hero['secondaryCta']['href']);
         $this->assertEquals('MOTORHOME & CARAVAN SERVICING', $hero['highlightText']);
         $this->assertEquals('Book a Service', $hero['buttonText']);
@@ -288,7 +288,7 @@ class PageContentManagementTest extends TestCase
         $this->assertArrayHasKey('quickLinks', $footer);
         $this->assertArrayHasKey('servicesLinks', $footer);
         $this->assertArrayHasKey('legalLinks', $footer);
-        $this->assertEquals('/services#habitation', $footer['services'][0]['href']);
+        $this->assertEquals('/services#motorhome-habitation-check', $footer['services'][0]['href']);
     }
 
 
