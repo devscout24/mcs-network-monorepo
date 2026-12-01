@@ -5,11 +5,16 @@
 
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useMemo, useRef } from "react";
+import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export interface BookingQrCodeProps {
+  /** Full canonical URL encoded inside the scannable QR code (e.g. https://mcsnetwork.co.uk/book/dave-miller) */
+  bookingUrl?: string;
+  /** Engineer slug used for download filenames */
+  slug?: string;
   /** Engineer or campaign name for file naming */
   engineerName?: string;
   /** Heading for the QR section */
@@ -22,50 +27,53 @@ export interface BookingQrCodeProps {
   className?: string;
 }
 
-// 25x25 Matrix representing demo QR code for Tom Mitchell's booking flow
-const QR_MATRIX: number[][] = [
-  [1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1],
-  [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-  [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1],
-  [1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1],
-  [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1],
-  [0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0],
-  [1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
-  [0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0],
-  [1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1],
-  [1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0],
-  [0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1],
-  [1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1],
-  [0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0],
-  [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0],
-  [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0],
-  [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1],
-  [1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0],
-  [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1],
-];
+const QUIET_ZONE_MODULES = 4;
 
 export function BookingQrCode({
+  bookingUrl,
+  slug: slugProp,
   engineerName = "Certified Engineer",
   heading = "Scan to book with your Certified Engineer",
   description = "Print this on your flyers. Customers who scan it go straight to the booking flow, and the job is offered to you first.",
-  captionNotice = "Print-ready, high resolution.",
+  captionNotice = "Print-ready, high resolution. Never expires.",
   className,
 }: BookingQrCodeProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const qrId = useId();
 
-  const slug = engineerName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const slug =
+    slugProp?.trim() ||
+    engineerName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") ||
+    "engineer";
+
+  const targetUrl =
+    bookingUrl?.trim() || `https://mcsnetwork.co.uk/book/${slug}`;
+
+  const qrMatrix = useMemo(() => {
+    const qr = QRCode.create(targetUrl, { errorCorrectionLevel: "M" });
+    const size = qr.modules.size;
+    const rows: boolean[][] = [];
+    for (let r = 0; r < size; r++) {
+      const row: boolean[] = [];
+      for (let c = 0; c < size; c++) {
+        row.push(Boolean(qr.modules.get(r, c)));
+      }
+      rows.push(row);
+    }
+    return { size, rows };
+  }, [targetUrl]);
+
+  const totalModules = qrMatrix.size + QUIET_ZONE_MODULES * 2;
 
   const handleDownloadSvg = () => {
     if (!svgRef.current) return;
-    const svgData = new XMLSerializer().serializeToString(svgRef.current);
+    const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("width", "1024");
+    clone.setAttribute("height", "1024");
+    const svgData = new XMLSerializer().serializeToString(clone);
     const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
     const svgUrl = URL.createObjectURL(svgBlob);
     const downloadLink = document.createElement("a");
@@ -77,36 +85,53 @@ export function BookingQrCode({
     URL.revokeObjectURL(svgUrl);
   };
 
-  const handleDownloadPng = () => {
-    if (!svgRef.current) return;
-    const svgData = new XMLSerializer().serializeToString(svgRef.current);
-    const img = new Image();
-    const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
+  const handleDownloadPng = async () => {
+    try {
+      const pngUrl = await QRCode.toDataURL(targetUrl, {
+        width: 1024,
+        margin: QUIET_ZONE_MODULES,
+        errorCorrectionLevel: "M",
+        color: {
+          dark: "#111113",
+          light: "#ffffff",
+        },
+      });
+      const downloadLink = document.createElement("a");
+      downloadLink.href = pngUrl;
+      downloadLink.download = `mcs-network-qr-${slug}.png`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    } catch {
+      if (!svgRef.current) return;
+      const svgData = new XMLSerializer().serializeToString(svgRef.current);
+      const img = new Image();
+      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
 
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      // High resolution print size (1024x1024)
-      canvas.width = 1024;
-      canvas.height = 1024;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 64, 64, 896, 896);
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, 1024, 1024);
 
-        const pngUrl = canvas.toDataURL("image/png");
-        const downloadLink = document.createElement("a");
-        downloadLink.href = pngUrl;
-        downloadLink.download = `mcs-network-qr-${slug}.png`;
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-      }
-      URL.revokeObjectURL(url);
-    };
+          const pngUrl = canvas.toDataURL("image/png");
+          const downloadLink = document.createElement("a");
+          downloadLink.href = pngUrl;
+          downloadLink.download = `mcs-network-qr-${slug}.png`;
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+        }
+        URL.revokeObjectURL(url);
+      };
 
-    img.src = url;
+      img.src = url;
+    }
   };
 
   return (
@@ -117,26 +142,30 @@ export function BookingQrCode({
       )}
     >
       {/* QR Code Container */}
-      <div className="bg-white border border-[#edf1f3] rounded-2xl p-4 shadow-xs shrink-0 self-start">
+      <div
+        className="bg-white border border-[#edf1f3] rounded-2xl p-3 shadow-xs shrink-0 self-start"
+        data-qr-url={targetUrl}
+      >
         <svg
           ref={svgRef}
           id={qrId}
-          viewBox="0 0 250 250"
+          viewBox={`0 0 ${totalModules} ${totalModules}`}
+          shapeRendering="crispEdges"
           className="w-40 h-40 sm:w-44 sm:h-44 md:w-48 md:h-48 block"
           xmlns="http://www.w3.org/2000/svg"
           aria-label={`QR Code to book with ${engineerName}`}
         >
-          <rect width="250" height="250" fill="#ffffff" />
+          <rect width={totalModules} height={totalModules} fill="#ffffff" />
           <g fill="#111113">
-            {QR_MATRIX.map((row, rIdx) =>
+            {qrMatrix.rows.map((row, rIdx) =>
               row.map((cell, cIdx) =>
-                cell === 1 ? (
+                cell ? (
                   <rect
                     key={`${rIdx}-${cIdx}`}
-                    x={cIdx * 10}
-                    y={rIdx * 10}
-                    width={10}
-                    height={10}
+                    x={cIdx + QUIET_ZONE_MODULES}
+                    y={rIdx + QUIET_ZONE_MODULES}
+                    width={1}
+                    height={1}
                   />
                 ) : null
               )

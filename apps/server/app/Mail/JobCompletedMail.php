@@ -22,7 +22,7 @@ class JobCompletedMail extends Mailable implements ShouldQueue
         public Job $job,
         public ?Review $review = null
     ) {
-        $this->job->loadMissing(['booking.items.service', 'booking.vehicle', 'engineer.user', 'inspection']);
+        $this->job->loadMissing(['booking.items.service', 'booking.vehicle', 'engineer.user', 'inspection', 'photos']);
     }
 
     public function envelope(): Envelope

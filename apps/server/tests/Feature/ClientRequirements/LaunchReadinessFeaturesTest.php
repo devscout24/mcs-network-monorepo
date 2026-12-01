@@ -2,16 +2,23 @@
 
 namespace Tests\Feature\ClientRequirements;
 
+use App\Mail\AdminJobExpiryAlertMail;
 use App\Mail\EngineerJobDeclinedAdminMail;
+use App\Mail\InspectionReportSharedMail;
+use App\Mail\JobCompletedMail;
 use App\Models\Booking;
 use App\Models\Engineer;
 use App\Models\EngineerSchedule;
 use App\Models\EngineerScheduleOverride;
 use App\Models\Job;
+use App\Models\JobPhoto;
+use App\Models\RepairProof;
+use App\Models\RepairQuote;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -189,5 +196,181 @@ class LaunchReadinessFeaturesTest extends TestCase
         ]);
         $qrScoped->assertStatus(200);
         $this->assertNotContains($dateStr, collect($qrScoped->json('data.slots'))->pluck('date')->all());
+    }
+
+    public function test_engineer_booking_link_uses_frontend_url_not_admin_app_url(): void
+    {
+        config()->set('app.url', 'https://admin.mcsnetwork.co.uk');
+        config()->set('services.frontend_url', 'https://mcsnetwork.co.uk');
+
+        $engineer = Engineer::with('user')->firstOrFail();
+        Sanctum::actingAs($engineer->user);
+
+        $res = $this->getJson('/api/engineer/booking-link');
+        $res->assertStatus(200);
+        $res->assertJsonPath('data.slug', $engineer->slug);
+        $res->assertJsonPath('data.full_url', "https://mcsnetwork.co.uk/book/{$engineer->slug}");
+        $this->assertStringNotContainsString('admin.mcsnetwork.co.uk', (string) $res->json('data.full_url'));
+    }
+
+    public function test_repair_email_templates_use_configured_frontend_url_instead_of_localhost(): void
+    {
+        config()->set('services.frontend_url', 'https://mcsnetwork.co.uk');
+
+        $engineer = Engineer::with('user')->firstOrFail();
+        $booking = Booking::create([
+            'reference' => 'MCS-REPAIR-URL-01',
+            'customer_name' => 'Fiona MacLeod',
+            'customer_email' => 'fiona@example.com',
+            'customer_phone' => '07700900333',
+            'customer_postcode' => 'G40 2AA',
+            'customer_address' => '4 Rogart Street',
+            'customer_city' => 'Glasgow',
+            'preferred_date' => now()->addDays(4)->format('Y-m-d'),
+            'status' => 'confirmed',
+            'payment_status' => 'paid',
+            'total_amount' => 269,
+        ]);
+        $job = Job::create([
+            'booking_id' => $booking->id,
+            'engineer_id' => $engineer->id,
+            'status' => 'accepted',
+        ]);
+        $quote = RepairQuote::create([
+            'job_id' => $job->id,
+            'engineer_id' => $engineer->id,
+            'quote_reference' => 'Q-TEST-99',
+            'token' => 'test-quote-token-99',
+            'description' => 'Replace water pump',
+            'parts_cost' => 100,
+            'labour_cost' => 80,
+            'total_amount' => 180,
+            'engineer_earnings' => 140,
+            'platform_fee' => 40,
+            'status' => 'sent',
+            'valid_until' => now()->addDays(14),
+        ]);
+        $proof = RepairProof::create([
+            'job_id' => $job->id,
+            'repair_quote_id' => $quote->id,
+            'engineer_id' => $engineer->id,
+            'video_url' => '/storage/repairs/proof.mp4',
+            'status' => 'approved',
+        ]);
+
+        $views = [
+            ['emails.repair-complete', ['job' => $job, 'proof' => $proof, 'reviewToken' => 'rev-tok-1'], 'https://mcsnetwork.co.uk/review/rev-tok-1'],
+            ['emails.repair-payment-received', ['quote' => $quote], 'https://mcsnetwork.co.uk/quote/test-quote-token-99/invoice'],
+            ['emails.repair-quote-changed', ['quote' => $quote, 'changeReason' => 'Updated parts'], 'https://mcsnetwork.co.uk/quote/test-quote-token-99'],
+            ['emails.repair-quote-declined', ['quote' => $quote, 'declineReason' => 'Too expensive'], "https://mcsnetwork.co.uk/dashboard/jobs/{$job->id}/repair-quote"],
+            ['emails.repair-quote-paid', ['quote' => $quote], "https://mcsnetwork.co.uk/dashboard/jobs/{$job->id}/book-repair"],
+            ['emails.repair-quote-ready', ['quote' => $quote], 'https://mcsnetwork.co.uk/quote/test-quote-token-99'],
+        ];
+
+        foreach ($views as [$viewName, $data, $expectedUrl]) {
+            $html = view($viewName, $data)->render();
+            $this->assertStringContainsString($expectedUrl, $html, "Failed asserting {$viewName} contains {$expectedUrl}");
+            $this->assertStringNotContainsString('http://localhost:3000', $html, "Unexpected localhost:3000 link in {$viewName}");
+        }
+    }
+
+    public function test_inspection_emails_include_clickable_video_walkthrough_links(): void
+    {
+        $engineer = Engineer::with('user')->firstOrFail();
+        $booking = Booking::create([
+            'reference' => 'MCS-VID-EMAIL-01',
+            'customer_name' => 'Graham Reid',
+            'customer_email' => 'graham@example.com',
+            'customer_phone' => '07700900444',
+            'customer_postcode' => 'G40 2AA',
+            'customer_address' => '4 Rogart Street',
+            'customer_city' => 'Glasgow',
+            'preferred_date' => now()->addDays(2)->format('Y-m-d'),
+            'status' => 'completed',
+            'payment_status' => 'paid',
+            'total_amount' => 269,
+        ]);
+        $job = Job::create([
+            'booking_id' => $booking->id,
+            'engineer_id' => $engineer->id,
+            'status' => 'completed',
+        ]);
+        JobPhoto::create([
+            'job_id' => $job->id,
+            'media_type' => 'video',
+            'photo_url' => '/storage/inspections/walkthrough-1.mp4',
+            'caption' => 'Full Habitation Video Walk-through',
+        ]);
+
+        $sharedHtml = (new InspectionReportSharedMail($job))->render();
+        $completedHtml = (new JobCompletedMail($job))->render();
+
+        $this->assertStringContainsString('walkthrough-1.mp4', $sharedHtml);
+        $this->assertStringContainsString('Full Habitation Video Walk-through', $sharedHtml);
+        $this->assertStringContainsString('walkthrough-1.mp4', $completedHtml);
+        $this->assertStringContainsString('Full Habitation Video Walk-through', $completedHtml);
+    }
+
+    public function test_expire_pending_command_alerts_admin_for_expiring_holds_and_unaccepted_jobs(): void
+    {
+        Mail::fake();
+        SiteSetting::set('admin_notification_email', 'ops@mcsnetwork.co.uk', 'notifications');
+
+        $engineer = Engineer::with('user')->firstOrFail();
+
+        // 1. Booking with Stripe hold > 6 days old
+        $holdBooking = Booking::create([
+            'reference' => 'MCS-HOLD-EXP-01',
+            'customer_name' => 'Helen Stewart',
+            'customer_email' => 'helen@example.com',
+            'customer_phone' => '07700900555',
+            'customer_postcode' => 'G40 2AA',
+            'customer_address' => '4 Rogart Street',
+            'customer_city' => 'Glasgow',
+            'preferred_date' => now()->addDays(2)->format('Y-m-d'),
+            'status' => 'assigned',
+            'payment_status' => 'authorized',
+            'total_amount' => 269,
+        ]);
+        Booking::where('id', $holdBooking->id)->update(['created_at' => now()->subDays(6)->subHours(2)]);
+
+        // 2. Assigned job left unaccepted > 24h
+        $staleBooking = Booking::create([
+            'reference' => 'MCS-UNACC-01',
+            'customer_name' => 'Ian Fraser',
+            'customer_email' => 'ian@example.com',
+            'customer_phone' => '07700900666',
+            'customer_postcode' => 'G40 2AA',
+            'customer_address' => '4 Rogart Street',
+            'customer_city' => 'Glasgow',
+            'preferred_date' => now()->addDays(3)->format('Y-m-d'),
+            'status' => 'assigned',
+            'payment_status' => 'paid',
+            'total_amount' => 269,
+        ]);
+        $staleJob = Job::create([
+            'booking_id' => $staleBooking->id,
+            'engineer_id' => $engineer->id,
+            'status' => 'new',
+        ]);
+        Job::where('id', $staleJob->id)->update(['created_at' => now()->subHours(26)]);
+
+        Artisan::call('bookings:expire-pending');
+
+        Mail::assertSent(AdminJobExpiryAlertMail::class, 2);
+        Mail::assertSent(AdminJobExpiryAlertMail::class, function (AdminJobExpiryAlertMail $mail) use ($holdBooking) {
+            return $mail->hasTo('ops@mcsnetwork.co.uk')
+                && $mail->alertType === 'payment_hold_expiring'
+                && $mail->booking->id === $holdBooking->id;
+        });
+        Mail::assertSent(AdminJobExpiryAlertMail::class, function (AdminJobExpiryAlertMail $mail) use ($staleJob) {
+            return $mail->hasTo('ops@mcsnetwork.co.uk')
+                && $mail->alertType === 'unaccepted_job'
+                && $mail->job?->id === $staleJob->id;
+        });
+
+        // Running again immediately must NOT duplicate emails within 24h window
+        Artisan::call('bookings:expire-pending');
+        Mail::assertSent(AdminJobExpiryAlertMail::class, 2);
     }
 }

@@ -4,7 +4,7 @@
     $booking = $job->booking;
     $customerFirstName = explode(' ', trim($booking->customer_name ?? 'there'))[0];
     $engineerName = $job->engineer?->user?->name ?? 'Your Certified Engineer';
-    $reviewUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/review/' . $reviewToken;
+    $reviewUrl = rtrim((string) config('services.frontend_url', 'https://mcsnetwork.co.uk'), '/') . '/review/' . $reviewToken;
     $videoUrl = $proof?->video_url ? (str_starts_with($proof->video_url, 'http') ? $proof->video_url : url($proof->video_url)) : null;
 @endphp
 

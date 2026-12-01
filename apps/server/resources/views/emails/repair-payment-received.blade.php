@@ -4,7 +4,7 @@
     $booking = $quote->job?->booking;
     $customerFirstName = explode(' ', trim($booking->customer_name ?? 'there'))[0];
     $engineerName = $quote->job?->engineer?->user?->name ?? 'Your Certified Engineer';
-    $invoiceUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/quote/' . $quote->token . '/invoice';
+    $invoiceUrl = rtrim((string) config('services.frontend_url', 'https://mcsnetwork.co.uk'), '/') . '/quote/' . $quote->token . '/invoice';
 @endphp
 
 @section('title', 'Payment received - MCS Network')

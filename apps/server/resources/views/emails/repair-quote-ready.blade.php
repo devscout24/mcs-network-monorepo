@@ -5,7 +5,7 @@
     $customerFirstName = explode(' ', trim($booking->customer_name ?? 'there'))[0];
     $engineerName = $quote->job?->engineer?->user?->name ?? 'Your Certified Engineer';
     $validUntilStr = $quote->valid_until ? $quote->valid_until->format('d M Y') : date('d M Y', strtotime('+30 days'));
-    $quoteUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/quote/' . $quote->token;
+    $quoteUrl = rtrim((string) config('services.frontend_url', 'https://mcsnetwork.co.uk'), '/') . '/quote/' . $quote->token;
 @endphp
 
 @section('title', 'Your repair quote is ready - MCS Network')

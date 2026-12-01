@@ -7,6 +7,16 @@
     $ref = $job->booking?->reference ?? 'JOB-' . str_pad((string) $job->id, 5, '0', STR_PAD_LEFT);
     $vehicle = $job->booking?->vehicle;
     $vehicleStr = $vehicle ? trim("{$vehicle->make} {$vehicle->model} " . ($vehicle->registration_number ? "({$vehicle->registration_number})" : "")) : 'Leisure Vehicle';
+    $videoItems = ($job->photos ?? collect())
+        ->filter(fn ($photo) => ($photo->media_type === 'video') || preg_match('/\.(mp4|mov|webm|m4v|avi)$/i', (string) $photo->photo_url))
+        ->map(function ($photo, $idx) {
+            $rawUrl = (string) $photo->photo_url;
+            return [
+                'url' => str_starts_with($rawUrl, 'http') ? $rawUrl : url($rawUrl),
+                'label' => $photo->caption ?: 'Watch Inspection Video' . ($idx > 0 ? ' #' . ($idx + 1) : ''),
+            ];
+        })
+        ->values();
 @endphp
 
 @section('title', 'Your Inspection Report is Attached - MCS Network')
@@ -63,6 +73,25 @@
             </td>
         </tr>
     </table>
+
+    @if($videoItems->isNotEmpty())
+    <!-- Inspection Video Walk-through -->
+    <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+        <div style="font-size: 15px; font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">
+            Inspection Video Walk-through
+        </div>
+        <p style="margin: 0 0 14px 0; font-size: 13px; line-height: 1.5; color: #1e40af;">
+            Your engineer recorded video evidence during your inspection. Watch it online using the link{{ $videoItems->count() > 1 ? 's' : '' }} below:
+        </p>
+        @foreach($videoItems as $video)
+            <div style="margin-bottom: 8px;">
+                <a href="{{ $video['url'] }}" target="_blank" style="display: inline-block; background-color: #2563eb; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 8px;">
+                    &#9654; {{ $video['label'] }}
+                </a>
+            </div>
+        @endforeach
+    </div>
+    @endif
 
     <!-- Review Section -->
     @if(!empty($reviewUrl))

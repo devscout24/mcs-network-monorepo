@@ -5,7 +5,7 @@
     $booking = $job?->booking;
     $engineerFirstName = explode(' ', trim($job?->engineer?->user?->name ?? 'Engineer'))[0];
     $customerName = $booking?->customer_name ?? 'Customer';
-    $bookUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/dashboard/jobs/' . $job->id . '/book-repair';
+    $bookUrl = rtrim((string) config('services.frontend_url', 'https://mcsnetwork.co.uk'), '/') . '/dashboard/jobs/' . $job->id . '/book-repair';
 @endphp
 
 @section('title', 'Your quote was paid - MCS Network')

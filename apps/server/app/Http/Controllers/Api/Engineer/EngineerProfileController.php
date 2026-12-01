@@ -84,9 +84,9 @@ class EngineerProfileController extends Controller
             ]);
         }
 
-        $appUrl = rtrim(config('app.url', 'https://mcsnetwork.co.uk'), '/');
+        $frontendUrl = rtrim((string) (config('services.frontend_url') ?: env('FRONTEND_URL', 'https://mcsnetwork.co.uk')), '/');
         $urlPath = "/book/{$engineer->slug}";
-        $fullUrl = "{$appUrl}{$urlPath}";
+        $fullUrl = "{$frontendUrl}{$urlPath}";
 
         $nameParts = explode(' ', trim($user->name));
         $initials = count($nameParts) >= 2

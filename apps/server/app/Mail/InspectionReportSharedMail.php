@@ -24,7 +24,7 @@ class InspectionReportSharedMail extends Mailable implements ShouldQueue
         public ?string $customNotes = null,
         public ?Review $review = null
     ) {
-        $this->job->loadMissing(['booking.items.service', 'booking.vehicle', 'engineer.user', 'inspection.form']);
+        $this->job->loadMissing(['booking.items.service', 'booking.vehicle', 'engineer.user', 'inspection.form', 'photos']);
     }
 
     public function envelope(): Envelope
