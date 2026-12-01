@@ -18,10 +18,18 @@ export PM2_HOME="${PM2_HOME:-/home/mcsnetwork/.pm2}"
 # Set permissive umask so both mcsnetwork-frontend and mcsnetwork can access files
 umask 002
 
-# Load user profile so bun/node/pm2 are on PATH
-export PATH="$HOME/.bun/bin:$HOME/.local/bin:$HOME/.nvm/versions/node/*/bin:/usr/local/bin:$PATH"
-[ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc" 2>/dev/null || true
+# Load user profile & NVM so bun/node/pm2 are on PATH in non-interactive SSH shells
+export PATH="$HOME/.bun/bin:$HOME/.npm-global/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+    # shellcheck disable=SC1091
+    source "$NVM_DIR/nvm.sh" 2>/dev/null || true
+fi
+for nvm_bin in "$HOME"/.nvm/versions/node/*/bin /usr/local/nvm/versions/node/*/bin; do
+    [ -d "$nvm_bin" ] && export PATH="$nvm_bin:$PATH"
+done
 [ -f "$HOME/.profile" ] && source "$HOME/.profile" 2>/dev/null || true
+[ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc" 2>/dev/null || true
 
 if [ ! -d "$TARGET_DIR" ]; then
     echo "ERROR: Site directory not found: $TARGET_DIR"
@@ -73,23 +81,30 @@ NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL}" "$BUN_BIN" run --cwd "$WEB_DIR" bui
 chmod -R g+rwX "$WEB_DIR/.next" 2>/dev/null || true
 
 # 7. Restart or Upgrade PM2 Process to Monorepo Working Directory
+if ! command -v pm2 &> /dev/null; then
+    echo "ERROR: PM2 is not installed or not on PATH ($PATH). Install it with: npm install -g pm2"
+    exit 1
+fi
+PM2_BIN=$(command -v pm2)
+echo "Using PM2: $PM2_BIN ($($PM2_BIN --version))"
+
 echo "Managing PM2 process: $PM2_NAME (using PM2_HOME: $PM2_HOME)..."
-if pm2 describe "$PM2_NAME" &> /dev/null; then
-    CURRENT_PM2_CWD=$(pm2 jlist 2>/dev/null | grep -o "\"name\":\"$PM2_NAME\".*" | grep -o '"pm_cwd":"[^"]*"' | head -n 1 | cut -d'"' -f4 || true)
+if "$PM2_BIN" describe "$PM2_NAME" &> /dev/null; then
+    CURRENT_PM2_CWD=$("$PM2_BIN" jlist 2>/dev/null | grep -o "\"name\":\"$PM2_NAME\".*" | grep -o '"pm_cwd":"[^"]*"' | head -n 1 | cut -d'"' -f4 || true)
     if [ "$CURRENT_PM2_CWD" = "$WEB_DIR" ]; then
         echo "Restarting existing monorepo PM2 process..."
-        pm2 restart "$PM2_NAME" --update-env
+        "$PM2_BIN" restart "$PM2_NAME" --update-env
     else
         echo "Migrating PM2 process '$PM2_NAME' working directory to $WEB_DIR..."
-        pm2 delete "$PM2_NAME" || true
-        PORT=3000 NODE_ENV=production pm2 start "$BUN_BIN" --name "$PM2_NAME" --cwd "$WEB_DIR" -- run start
+        "$PM2_BIN" delete "$PM2_NAME" || true
+        PORT=3000 NODE_ENV=production "$PM2_BIN" start "$BUN_BIN" --name "$PM2_NAME" --cwd "$WEB_DIR" -- run start
     fi
 else
     echo "PM2 process '$PM2_NAME' not found. Starting fresh in $WEB_DIR..."
-    PORT=3000 NODE_ENV=production pm2 start "$BUN_BIN" --name "$PM2_NAME" --cwd "$WEB_DIR" -- run start
+    PORT=3000 NODE_ENV=production "$PM2_BIN" start "$BUN_BIN" --name "$PM2_NAME" --cwd "$WEB_DIR" -- run start
 fi
 
-pm2 save
+"$PM2_BIN" save
 
 # 8. Purge Varnish Edge Cache
 if [ -x /usr/bin/clpctlWrapper ]; then
