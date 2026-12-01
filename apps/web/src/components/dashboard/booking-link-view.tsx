@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,10 @@ import { cn } from "@/lib/utils";
 import type { BookingLinkConfig } from "@/interface/dashboard";
 import { MOCK_BOOKING_LINK_CONFIG, MOCK_ENGINEER_PROFILE } from "@/constants/dashboard";
 import { useEngineerAuth } from "@/context/engineer-auth-context";
+import {
+  engineerDashboardService,
+  type EngineerBookingLinkApiResponse,
+} from "@/lib/api/services/engineer-dashboard.service";
 
 export interface BookingLinkViewProps {
   /** Structured booking link page copy and preview config from CMS */
@@ -31,28 +35,89 @@ export function BookingLinkView({
 }: BookingLinkViewProps) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const { profile: authProfile } = useEngineerAuth();
+  const [apiBookingLink, setApiBookingLink] =
+    useState<EngineerBookingLinkApiResponse | null>(null);
+  const { user, profile: authProfile, isAuthenticated } = useEngineerAuth();
   const currentProfile = authProfile || MOCK_ENGINEER_PROFILE;
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    engineerDashboardService
+      .getBookingLink()
+      .then((data) => {
+        if (active && data?.slug) {
+          setApiBookingLink(data);
+        }
+      })
+      .catch(() => {
+        // Gracefully fall back to auth profile slug if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
 
   const content = useMemo(() => {
     if (initialContent && initialContent !== MOCK_BOOKING_LINK_CONFIG) {
       return initialContent;
     }
-    const name = currentProfile.name || "Certified Engineer";
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+    const name =
+      apiBookingLink?.customer_preview?.name ||
+      currentProfile.name ||
+      "Certified Engineer";
+    const slug =
+      apiBookingLink?.slug ||
+      user?.engineer?.slug ||
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+    const siteOrigin =
+      (typeof window !== "undefined" &&
+      window.location.origin &&
+      !window.location.origin.includes("localhost")
+        ? window.location.origin
+        : process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "")) ||
+      "https://mcsnetwork.co.uk";
+
+    const canonicalFullUrl =
+      apiBookingLink?.full_url && apiBookingLink.full_url.startsWith("http")
+        ? apiBookingLink.full_url
+        : `${siteOrigin}/book/${slug}`;
+
+    const displayPath = canonicalFullUrl.replace(/^https?:\/\//, "");
+
     return {
       ...MOCK_BOOKING_LINK_CONFIG,
-      urlPath: `mcsnetwork.co.uk/book/${slug}`,
-      fullUrl: `https://mcsnetwork.co.uk/book?engineer=${slug}`,
+      slug,
+      urlPath: displayPath,
+      fullUrl: canonicalFullUrl,
       qrHeading: `Scan to book with ${name}`,
       customerPreview: {
         ...MOCK_BOOKING_LINK_CONFIG.customerPreview,
         name,
-        initials: currentProfile.initials || "CE",
-        bio: currentProfile.bio || MOCK_BOOKING_LINK_CONFIG.customerPreview.bio,
+        initials:
+          apiBookingLink?.customer_preview?.initials ||
+          currentProfile.initials ||
+          "CE",
+        bio:
+          apiBookingLink?.customer_preview?.bio ||
+          currentProfile.bio ||
+          MOCK_BOOKING_LINK_CONFIG.customerPreview.bio,
       },
     };
-  }, [initialContent, currentProfile]);
+  }, [initialContent, apiBookingLink, currentProfile, user]);
+
+  const activeSlug =
+    apiBookingLink?.slug ||
+    user?.engineer?.slug ||
+    content.customerPreview.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
 
   const handleBack = () => {
     if (onBack) {
@@ -63,8 +128,8 @@ export function BookingLinkView({
   };
 
   const handleCopyLink = async () => {
-    const textToCopy = content.urlPath.startsWith("http")
-      ? content.urlPath
+    const textToCopy = content.fullUrl.startsWith("http")
+      ? content.fullUrl
       : `https://${content.urlPath}`;
 
     try {
@@ -145,6 +210,8 @@ export function BookingLinkView({
         </h2>
 
         <BookingQrCode
+          bookingUrl={content.fullUrl}
+          slug={activeSlug}
           engineerName={content.customerPreview.name}
           heading={content.qrHeading}
           description={content.qrDescription}

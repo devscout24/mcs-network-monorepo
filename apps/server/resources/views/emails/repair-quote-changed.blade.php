@@ -4,7 +4,7 @@
     $booking = $quote->job?->booking;
     $customerFirstName = explode(' ', trim($booking->customer_name ?? 'there'))[0];
     $engineerName = $quote->job?->engineer?->user?->name ?? 'Your Certified Engineer';
-    $quoteUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/quote/' . $quote->token;
+    $quoteUrl = rtrim((string) config('services.frontend_url', 'https://mcsnetwork.co.uk'), '/') . '/quote/' . $quote->token;
 @endphp
 
 @section('title', 'Your repair quote has changed - MCS Network')

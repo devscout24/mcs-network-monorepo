@@ -81,6 +81,22 @@ export interface EngineerEarningsResponse {
   }>;
 }
 
+export interface EngineerBookingLinkApiResponse {
+  slug: string;
+  url_path: string;
+  full_url: string;
+  customer_preview?: {
+    name: string;
+    initials: string;
+    avatar_url?: string | null;
+    bio?: string;
+    service_area?: string;
+    rating?: number;
+    completed_jobs_count?: number;
+    qualifications?: string[];
+  };
+}
+
 export interface ApiPaymentMethodItem {
   id: number;
   account_holder_name: string;
@@ -589,6 +605,16 @@ export const engineerDashboardService = {
     const res = await apiClient<{ avatar: string }>("/engineer/profile/avatar", {
       method: "POST",
       body: formData,
+    });
+    return res.data;
+  },
+
+  /**
+   * Fetches the engineer's permanent booking link, slug, and QR preview metadata.
+   */
+  async getBookingLink(): Promise<EngineerBookingLinkApiResponse> {
+    const res = await apiClient<EngineerBookingLinkApiResponse>("/engineer/booking-link", {
+      cache: "no-store",
     });
     return res.data;
   },

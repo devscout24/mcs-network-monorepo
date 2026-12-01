@@ -5,7 +5,7 @@
     $booking = $job?->booking;
     $customerName = $booking?->customer_name ?? 'The customer';
     $engineerFirstName = explode(' ', trim($job?->engineer?->user?->name ?? 'Engineer'))[0];
-    $builderUrl = rtrim(config('app.frontend_url', 'http://localhost:3000'), '/') . '/dashboard/jobs/' . $job->id . '/repair-quote';
+    $builderUrl = rtrim((string) config('services.frontend_url', 'https://mcsnetwork.co.uk'), '/') . '/dashboard/jobs/' . $job->id . '/repair-quote';
 @endphp
 
 @section('title', 'The customer declined your quote - MCS Network')
