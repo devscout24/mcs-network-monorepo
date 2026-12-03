@@ -73,7 +73,7 @@ export const engineerService = {
           meta: {
             title: "Apply to Join MCS Network | Mobile Motorhome & Caravan Engineers",
             description:
-              "Become a certified MCS Network engineer. Flexible working, nationwide coverage, and shared service catalog for qualified UK leisure vehicle specialists.",
+              "Become a certified MCS Network engineer. Flexible working, launching across Scotland, expanding UK-wide, and shared service catalog for qualified leisure vehicle specialists.",
           },
         };
       }
@@ -110,7 +110,7 @@ export const engineerService = {
           title: page?.meta_title || "Apply to Join MCS Network | Mobile Motorhome & Caravan Engineers",
           description:
             page?.meta_description ||
-            "Become a certified MCS Network engineer. Flexible working, nationwide coverage, and shared service catalog for qualified UK leisure vehicle specialists.",
+            "Become a certified MCS Network engineer. Flexible working, launching across Scotland, expanding UK-wide, and shared service catalog for qualified leisure vehicle specialists.",
         },
       };
     } catch (err) {
@@ -125,7 +125,7 @@ export const engineerService = {
         meta: {
           title: "Apply to Join MCS Network | Mobile Motorhome & Caravan Engineers",
           description:
-            "Become a certified MCS Network engineer. Flexible working, nationwide coverage, and shared service catalog for qualified UK leisure vehicle specialists.",
+            "Become a certified MCS Network engineer. Flexible working, launching across Scotland, expanding UK-wide, and shared service catalog for qualified leisure vehicle specialists.",
         },
       };
     }

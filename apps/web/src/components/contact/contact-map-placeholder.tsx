@@ -35,7 +35,7 @@ export function ContactMapPlaceholder({
         {label}
       </span>
       <span className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-        Engineers deployed nationwide across England, Scotland &amp; Wales
+        Certified mobile engineers across Scotland — expanding UK-wide soon
       </span>
     </div>
   );

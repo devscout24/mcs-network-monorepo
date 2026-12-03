@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach } from "bun:test";
 import React from "react";
 import { renderComponent, cleanupDom } from "../dom-helper";
 import { Footer } from "@/components/common/footer";
+import { ContactMapPlaceholder } from "@/components/contact/contact-map-placeholder";
 
 describe("Footer Social Media Icons & Service Anchors", () => {
   afterEach(async () => {
@@ -52,5 +53,14 @@ describe("Footer Social Media Icons & Service Anchors", () => {
     expect(hrefs).toContain("/services#electrical-checks");
     expect(hrefs).toContain("/services#water-damp-checks");
     expect(hrefs).toContain("/services#repairs");
+  });
+
+  it("renders Scotland launch copy in Footer and ContactMapPlaceholder without England/Wales copy", async () => {
+    const { container: footerContainer } = await renderComponent(<Footer />);
+    expect(footerContainer.textContent).toContain("Launching across Scotland, coming soon UK-wide");
+
+    const { container: mapContainer } = await renderComponent(<ContactMapPlaceholder />);
+    expect(mapContainer.textContent).toContain("Scotland");
+    expect(mapContainer.textContent).not.toContain("England, Scotland & Wales");
   });
 });

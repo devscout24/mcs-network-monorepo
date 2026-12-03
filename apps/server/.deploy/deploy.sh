@@ -86,7 +86,21 @@ $PHP_BIN artisan migrate --force
 echo "Verifying storage link..."
 $PHP_BIN artisan storage:link || true
 
-# 6. Signal Queue Workers to Reload
+# 6. Ensure Laravel Scheduler Cron & Signal Queue Workers to Reload
+echo "Verifying scheduler cron entry..."
+if command -v crontab >/dev/null 2>&1; then
+    CURRENT_CRON=$(crontab -l 2>/dev/null || true)
+    if ! printf '%s\n' "$CURRENT_CRON" | grep -qF "artisan schedule:run"; then
+        CRON_LINE="* * * * * cd \"$TARGET_DIR\" && \"$PHP_BIN\" artisan schedule:run >> /dev/null 2>&1"
+        if [ -n "$CURRENT_CRON" ]; then
+            (printf '%s\n%s\n' "$CURRENT_CRON" "$CRON_LINE") | crontab - || true
+        else
+            printf '%s\n' "$CRON_LINE" | crontab - || true
+        fi
+        echo "Added Laravel scheduler cron job."
+    fi
+fi
+
 echo "Restarting queue workers..."
 $PHP_BIN artisan queue:restart || true
 
@@ -97,6 +111,10 @@ $PHP_BIN artisan optimize
 
 # 8. Reload OPcache
 $PHP_BIN -r "function_exists('opcache_reset') && opcache_reset();" || true
+
+# 9. Revalidate Next.js ISR Caches
+echo "Purging frontend ISR caches..."
+$PHP_BIN -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); App\Services\FrontendRevalidationService::revalidateAll();' || true
 
 echo "========================================================"
 echo "Backend deployment completed successfully!"

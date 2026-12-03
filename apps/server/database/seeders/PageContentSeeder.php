@@ -250,7 +250,7 @@ class PageContentSeeder extends Seeder
                 'metadata' => [
                     'paragraphs' => [
                         "MCS Network was founded to solve a simple problem: finding a trustworthy, qualified engineer for motorhome and caravan servicing shouldn't be a chore.",
-                        "Today, our network of certified engineers covers the UK, delivering habitation checks, gas and electrical safety, and repairs — all booked online, all backed by transparent pricing and secure payment.",
+                        "Today, our network of certified engineers is launching across Scotland and expanding UK-wide, delivering habitation checks, gas and electrical safety, and repairs — all booked online, all backed by transparent pricing and secure payment.",
                     ],
                     'imageAlt' => 'MCS Network engineer team in front of motorhome',
                 ],
@@ -265,7 +265,7 @@ class PageContentSeeder extends Seeder
             [
                 'title' => 'Platform Milestones',
                 'items' => [
-                    ['id' => 'network', 'value' => 'UK-Wide', 'label' => 'Mobile Coverage'],
+                    ['id' => 'network', 'value' => 'Scotland', 'label' => 'Launching Now (UK Soon)'],
                     ['id' => 'certified', 'value' => '100%', 'label' => 'Vetted & Certified'],
                     ['id' => 'insured', 'value' => '£2M+', 'label' => 'Liability Cover'],
                     ['id' => 'standards', 'value' => 'AWS', 'label' => 'Standard Procedures'],
@@ -342,7 +342,7 @@ class PageContentSeeder extends Seeder
             [
                 'name' => 'Services Hub',
                 'meta_title' => 'Our Services | MCS Network - Motorhome & Caravan Servicing UK',
-                'meta_description' => 'Explore our complete range of certified motorhome and caravan services across the UK. Habitation checks, gas safety checks, electrical inspections, damp testing, and repairs.',
+                'meta_description' => 'Explore our complete range of certified motorhome and caravan services — launching across Scotland, coming soon UK-wide. Habitation checks, gas safety checks, electrical inspections, damp testing, and repairs.',
                 'is_active' => true,
             ]
         );
@@ -353,7 +353,7 @@ class PageContentSeeder extends Seeder
             [
                 'subtitle' => 'OUR SERVICES',
                 'title' => 'Complete Care for Your Leisure Vehicle',
-                'description' => "Certified engineers, transparent pricing, nationwide coverage — wherever you're parked.",
+                'description' => "Certified mobile engineers, transparent pricing — launching across Scotland, coming soon UK-wide.",
                 'sort_order' => 1,
                 'is_active' => true,
             ]
@@ -447,7 +447,7 @@ class PageContentSeeder extends Seeder
                     [
                         'id' => 'coverage',
                         'label' => 'COVERAGE',
-                        'value' => 'Nationwide UK Service',
+                        'value' => 'Launching across Scotland, coming soon UK-wide',
                         'iconSrc' => $this->assetUrl('assets/icons/contact-coverage.svg'),
                         'iconAlt' => 'Coverage Map Pin Icon',
                     ],
@@ -475,7 +475,7 @@ class PageContentSeeder extends Seeder
             [
                 'name' => 'Engineer Onboarding & Apply',
                 'meta_title' => 'Join MCS Network as a Certified Mobile Engineer',
-                'meta_description' => "We're always looking for qualified, insured engineers to join our nationwide network. Flexible working, shared service catalogue, and full support.",
+                'meta_description' => "We're always looking for qualified, insured engineers to join our growing network — launching across Scotland and expanding UK-wide. Flexible working, shared service catalogue, and full support.",
                 'is_active' => true,
             ]
         );
@@ -491,7 +491,7 @@ class PageContentSeeder extends Seeder
             [
                 'subtitle' => 'JOIN OUR NETWORK',
                 'title' => 'Become a Certified MCS Network Engineer',
-                'description' => "We're always looking for qualified, insured engineers to join our nationwide network. Tell us a bit about yourself below and our team will be in touch to talk through the next steps.",
+                'description' => "We're always looking for qualified, insured engineers to join our growing network — launching across Scotland and expanding UK-wide. Tell us a bit about yourself below and our team will be in touch to talk through the next steps.",
                 'items' => [
                     ['title' => 'Flexible, self-employed working — you choose your own diary'],
                     ['title' => 'Work from wherever you\'re based — no fixed office required'],

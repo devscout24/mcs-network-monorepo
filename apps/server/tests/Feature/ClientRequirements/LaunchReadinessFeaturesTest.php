@@ -373,4 +373,25 @@ class LaunchReadinessFeaturesTest extends TestCase
         Artisan::call('bookings:expire-pending');
         Mail::assertSent(AdminJobExpiryAlertMail::class, 2);
     }
+
+    public function test_global_footer_filters_out_inactive_services_and_keeps_active_ones(): void
+    {
+        \App\Models\Service::whereIn('slug', ['electrical-checks', 'water-damp-checks', 'repairs'])
+            ->update(['is_active' => false]);
+
+        Cache::flush();
+
+        $response = $this->getJson('/api/content/global');
+        $response->assertStatus(200);
+
+        $hrefs = collect($response->json('data.footer.servicesLinks.links'))->pluck('href')->all();
+
+        $this->assertContains('/services#motorhome-habitation-check', $hrefs);
+        $this->assertContains('/services#caravan-servicing', $hrefs);
+        $this->assertContains('/services#twin-axle-caravan-servicing', $hrefs);
+        $this->assertContains('/services#gas-safety-checks', $hrefs);
+        $this->assertNotContains('/services#electrical-checks', $hrefs);
+        $this->assertNotContains('/services#water-damp-checks', $hrefs);
+        $this->assertNotContains('/services#repairs', $hrefs);
+    }
 }

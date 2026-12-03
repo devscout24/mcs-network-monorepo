@@ -19,3 +19,11 @@ Artisan::command('api:test-collection', function () {
 
 \Illuminate\Support\Facades\Schedule::command('bookings:expire-pending --minutes=30')->everyFifteenMinutes();
 
+\Illuminate\Support\Facades\Schedule::call(function () {
+    \Illuminate\Support\Facades\Cache::put('mcs:scheduler:last_heartbeat', now()->toIso8601String(), 86400);
+})->everyMinute()->name('scheduler-heartbeat');
+
+\Illuminate\Support\Facades\Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
+    ->everyMinute()
+    ->withoutOverlapping();
+

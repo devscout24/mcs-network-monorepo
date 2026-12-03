@@ -11,7 +11,10 @@ use App\Services\FrontendRevalidationService;
 use App\Services\StripePaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 class AdminSettingsWebController extends Controller
 {
@@ -47,6 +50,21 @@ class AdminSettingsWebController extends Controller
             'refunded_count' => Payment::where('status', 'refunded')->count(),
         ];
 
+        $pendingJobs = 0;
+        $failedJobs = 0;
+        $schedulerHeartbeat = null;
+        try {
+            if (Schema::hasTable('jobs')) {
+                $pendingJobs = DB::table('jobs')->count();
+            }
+            if (Schema::hasTable('failed_jobs')) {
+                $failedJobs = DB::table('failed_jobs')->count();
+            }
+            $schedulerHeartbeat = Cache::get('mcs:scheduler:last_heartbeat');
+        } catch (\Throwable $e) {
+            // Keep safe defaults
+        }
+
         $mailDiagnostics = [
             'mailer' => config('mail.default', 'smtp'),
             'host' => config('mail.mailers.smtp.host', '127.0.0.1'),
@@ -56,6 +74,10 @@ class AdminSettingsWebController extends Controller
             'from_address' => config('mail.from.address', 'hello@example.com'),
             'from_name' => config('mail.from.name', 'MCS Network'),
             'has_password' => !empty(config('mail.mailers.smtp.password')),
+            'queue_connection' => config('queue.default', 'sync'),
+            'pending_jobs' => $pendingJobs,
+            'failed_jobs' => $failedJobs,
+            'scheduler_heartbeat' => $schedulerHeartbeat,
         ];
 
         return view('admin.settings', compact('settings', 'stripeStats', 'mailDiagnostics', 'maskedSecrets', 'activeTab'));

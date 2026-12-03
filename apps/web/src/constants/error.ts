@@ -36,7 +36,7 @@ export const NOT_FOUND_CONTENT: NotFoundContent = {
     },
     {
       title: "Engineer Application",
-      description: "Join our nationwide network of certified leisure vehicle specialists.",
+      description: "Join our growing network — launching across Scotland and expanding UK-wide.",
       href: "/engineer-application",
     },
     {

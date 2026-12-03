@@ -160,8 +160,8 @@
 
             // Balanced human-friendly page descriptions
             $descriptionFallback = match($page->slug) {
-                'home' => 'Nationwide mobile servicing hero, why choose cards, interactive booking flow, and verified guarantees.',
-                'about' => 'Company mission, independent certified engineer network standards, and UK nationwide coverage commitments.',
+                'home' => 'Mobile servicing hero (launching across Scotland, expanding UK-wide), why choose cards, interactive booking flow, and verified guarantees.',
+                'about' => 'Company mission, independent certified engineer network standards, and Scotland launch to UK-wide coverage commitments.',
                 'services' => 'Comprehensive catalogue of leisure vehicle habitation checks, gas safety tests, and repair bookings.',
                 'contact' => 'Customer assistance helpline, direct urgent booking dispatch, and support inquiry inbox.',
                 'engineer-application' => 'Engineer onboarding standards, required certifications, public liability thresholds, and earnings.',
