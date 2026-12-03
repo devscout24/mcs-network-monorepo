@@ -15,7 +15,7 @@ export const SERVICES_PAGE_HEADER: ServicesHeaderContent = {
   tag: "OUR SERVICES",
   title: "Complete Care for Your Leisure Vehicle",
   description:
-    "Certified engineers, transparent pricing, nationwide coverage — wherever you're parked.",
+    "Certified mobile engineers, transparent pricing — launching across Scotland, coming soon UK-wide.",
 } as const;
 
 /** All 6 locked service cards rendered on the Services page (INSPECTION_BUILD_SPEC §5.12). */

@@ -229,6 +229,35 @@ class PageContentResolver
             ['label' => 'Repairs', 'url' => '/services#repairs'],
         ];
 
+        try {
+            $inactiveSlugs = \App\Models\Service::where('is_active', false)
+                ->pluck('slug')
+                ->map(fn ($s) => strtolower((string) $s))
+                ->all();
+
+            if (!empty($inactiveSlugs)) {
+                $legacyAliases = [
+                    'habitation' => 'motorhome-habitation-check',
+                    'gas' => 'gas-safety-checks',
+                    'electrical' => 'electrical-checks',
+                    'damp' => 'water-damp-checks',
+                    'water-damp' => 'water-damp-checks',
+                ];
+
+                $rawServices = array_values(array_filter($rawServices, function ($item) use ($inactiveSlugs, $legacyAliases) {
+                    $href = (string) ($item['href'] ?? ($item['url'] ?? ''));
+                    if (preg_match('/\/services#([a-z0-9\-_]+)/i', $href, $matches)) {
+                        $fragment = strtolower($matches[1]);
+                        $resolvedSlug = $legacyAliases[$fragment] ?? $fragment;
+                        return !in_array($resolvedSlug, $inactiveSlugs, true);
+                    }
+                    return true;
+                }));
+            }
+        } catch (\Throwable $e) {
+            // Fail gracefully if services table is unavailable
+        }
+
         $servicesList = array_map(function ($item) {
             $href = $item['href'] ?? ($item['url'] ?? '/services');
             return [

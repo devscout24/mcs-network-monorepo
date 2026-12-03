@@ -28,7 +28,7 @@ export const ENGINEER_APPLICATION_PANEL: EngineerPanelConfig = {
   tag: "JOIN OUR NETWORK",
   title: "Become a Certified MCS Network Engineer",
   description:
-    "We're always looking for qualified, insured engineers to join our nationwide network. Tell us a bit about yourself below and our team will be in touch to talk through the next steps.",
+    "We're always looking for qualified, insured engineers to join our growing network — launching across Scotland and expanding UK-wide. Tell us a bit about yourself below and our team will be in touch to talk through the next steps.",
   checklist: [
     "Flexible, self-employed working — you choose your own diary",
     "Work from wherever you're based — no fixed office required",

@@ -419,6 +419,35 @@
                 </div>
             </div>
 
+            <!-- Queue & Scheduler Health Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded-2xl bg-white/2 border border-white/5 space-y-1">
+                    <span class="text-slate-400 text-[10px] uppercase font-mono">Queue Driver</span>
+                    <div class="font-bold text-white font-mono uppercase">{{ $mailDiagnostics['queue_connection'] ?? 'sync' }}</div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-white/2 border border-white/5 space-y-1">
+                    <span class="text-slate-400 text-[10px] uppercase font-mono">Pending Queue Jobs</span>
+                    <div class="font-bold font-mono {{ ($mailDiagnostics['pending_jobs'] ?? 0) > 10 ? 'text-amber-400' : 'text-emerald-400' }}">
+                        {{ $mailDiagnostics['pending_jobs'] ?? 0 }}
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-white/2 border border-white/5 space-y-1">
+                    <span class="text-slate-400 text-[10px] uppercase font-mono">Failed Jobs</span>
+                    <div class="font-bold font-mono {{ ($mailDiagnostics['failed_jobs'] ?? 0) > 0 ? 'text-rose-400' : 'text-emerald-400' }}">
+                        {{ $mailDiagnostics['failed_jobs'] ?? 0 }}
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-white/2 border border-white/5 space-y-1">
+                    <span class="text-slate-400 text-[10px] uppercase font-mono">Scheduler Heartbeat</span>
+                    <div class="font-bold font-mono truncate {{ !empty($mailDiagnostics['scheduler_heartbeat']) ? 'text-emerald-400' : 'text-amber-400' }}" title="{{ $mailDiagnostics['scheduler_heartbeat'] ?? 'No cron heartbeat recorded yet' }}">
+                        {{ !empty($mailDiagnostics['scheduler_heartbeat']) ? \Illuminate\Support\Carbon::parse($mailDiagnostics['scheduler_heartbeat'])->diffForHumans() : 'Not recorded' }}
+                    </div>
+                </div>
+            </div>
+
             <!-- Interactive Send Test Email Bar -->
             <div class="p-4 rounded-2xl bg-blue-500/4 border border-blue-500/20 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

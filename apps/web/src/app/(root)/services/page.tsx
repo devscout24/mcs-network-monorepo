@@ -8,14 +8,14 @@ import { servicesService } from "@/lib/api/services/services.service";
 export const metadata: Metadata = {
   title: "Our Services | MCS Network - Motorhome & Caravan Servicing UK",
   description:
-    "Explore our complete range of certified motorhome and caravan services across the UK. Habitation checks, gas safety checks, electrical inspections, damp testing, and repairs.",
+    "Explore our complete range of certified motorhome and caravan services — launching across Scotland, coming soon UK-wide. Habitation checks, gas safety checks, electrical inspections, damp testing, and repairs.",
   alternates: {
     canonical: "/services",
   },
   openGraph: {
     title: "Our Services | MCS Network - Motorhome & Caravan Servicing UK",
     description:
-      "Certified engineers, transparent pricing, nationwide coverage for your leisure vehicle.",
+      "Certified mobile engineers, transparent pricing — launching across Scotland, coming soon UK-wide.",
     url: "https://mcsnetwork.co.uk/services",
     siteName: "MCS Network",
     locale: "en_GB",

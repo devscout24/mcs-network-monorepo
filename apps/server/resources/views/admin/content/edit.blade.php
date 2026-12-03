@@ -164,10 +164,12 @@
             $dynamicFooterPages = \App\Models\Page::where('is_dynamic', true)->where('show_in_footer', true)->get();
 
             $footerServices = $footerSec?->items ?? [
-                ['label' => 'Habitation Checks & Caravan Servicing', 'url' => '/services#habitation'],
-                ['label' => 'Gas Safety Checks', 'url' => '/services#gas'],
-                ['label' => 'Electrical Checks', 'url' => '/services#electrical'],
-                ['label' => 'Water & Damp Checks', 'url' => '/services#damp'],
+                ['label' => 'Motorhome Habitation Check', 'url' => '/services#motorhome-habitation-check'],
+                ['label' => 'Caravan Servicing', 'url' => '/services#caravan-servicing'],
+                ['label' => 'Twin Axle Caravan Servicing', 'url' => '/services#twin-axle-caravan-servicing'],
+                ['label' => 'Gas Safety Checks', 'url' => '/services#gas-safety-checks'],
+                ['label' => 'Electrical Checks', 'url' => '/services#electrical-checks'],
+                ['label' => 'Water & Damp Checks', 'url' => '/services#water-damp-checks'],
                 ['label' => 'Repairs', 'url' => '/services#repairs'],
             ];
         @endphp
@@ -226,7 +228,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="space-y-1.5">
                             <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Short Description</label>
-                            <textarea rows="3" name="sections[footer][description]" placeholder="Short description of MCS Network for footer..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:border-emerald-500 transition-all leading-relaxed">{{ old('sections.footer.description', $footerSec?->description ?? 'Professional motorhome and caravan servicing across the UK.') }}</textarea>
+                            <textarea rows="3" name="sections[footer][description]" placeholder="Short description of MCS Network for footer..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:border-emerald-500 transition-all leading-relaxed">{{ old('sections.footer.description', $footerSec?->description ?? 'Certified mobile motorhome and caravan servicing with full video walk-throughs and digital reports — launching across Scotland, coming soon UK-wide.') }}</textarea>
                         </div>
 
                         <div class="space-y-1.5">
@@ -253,7 +255,7 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Coverage Note</label>
-                                <input type="text" name="sections[footer][coverage]" value="{{ old('sections.footer.coverage', $footerSec?->metadata['coverage'] ?? 'Nationwide UK Service') }}" placeholder="Nationwide UK Service" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs">
+                                <input type="text" name="sections[footer][coverage]" value="{{ old('sections.footer.coverage', $footerSec?->metadata['coverage'] ?? 'Launching across Scotland, coming soon UK-wide') }}" placeholder="Launching across Scotland, coming soon UK-wide" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs">
                             </div>
                             <div class="space-y-1 md:col-span-3">
                                 <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Postal Address (One line per row)</label>
@@ -409,7 +411,7 @@
                                     <span>Headline / Title</span>
                                     <span class="text-[10px] text-slate-400">Main hero title</span>
                                 </label>
-                                <input type="text" name="sections[{{ $sec->section_key }}][title]" value="{{ old('sections.'.$sec->section_key.'.title', $sec->title) }}" placeholder="NATIONWIDE MOTORHOME & CARAVAN SERVICING" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:border-emerald-500 transition-all font-medium">
+                                <input type="text" name="sections[{{ $sec->section_key }}][title]" value="{{ old('sections.'.$sec->section_key.'.title', $sec->title) }}" placeholder="MOBILE MOTORHOME & CARAVAN SERVICING" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:border-emerald-500 transition-all font-medium">
                             </div>
 
                             <!-- Highlight Text -->
@@ -427,7 +429,7 @@
                                     <span>Eyebrow Tag / Subtitle</span>
                                     <span class="text-[10px] text-slate-400">Above or below title</span>
                                 </label>
-                                <input type="text" name="sections[{{ $sec->section_key }}][subtitle]" value="{{ old('sections.'.$sec->section_key.'.subtitle', $sec->subtitle) }}" placeholder="Professional, Reliable, Nationwide." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:border-emerald-500 transition-all">
+                                <input type="text" name="sections[{{ $sec->section_key }}][subtitle]" value="{{ old('sections.'.$sec->section_key.'.subtitle', $sec->subtitle) }}" placeholder="Launching across Scotland, coming soon UK-wide." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:border-emerald-500 transition-all">
                             </div>
 
                             <!-- Description Body -->
@@ -699,7 +701,7 @@
                             @php
                                 $featuresItems = $sec->items ?? [
                                     ['id' => 'qualified-engineers', 'title' => 'QUALIFIED ENGINEERS', 'description' => 'Fully trained and certified professionals.', 'iconSrc' => '/assets/qualified-engineers.svg', 'iconAlt' => 'Qualified Engineers Shield Icon'],
-                                    ['id' => 'nationwide-coverage', 'title' => 'NATIONWIDE COVERAGE', 'description' => 'Local engineers working across the UK.', 'iconSrc' => '/assets/nationwide-coverage.svg', 'iconAlt' => 'Nationwide Coverage Map Check Icon'],
+                                    ['id' => 'scotland-coverage', 'title' => 'LAUNCHING IN SCOTLAND', 'description' => 'Mobile engineers across Scotland, expanding UK-wide soon.', 'iconSrc' => '/assets/nationwide-coverage.svg', 'iconAlt' => 'Scotland Coverage Map Check Icon'],
                                     ['id' => 'quality-assured', 'title' => 'QUALITY ASSURED', 'description' => 'High standard you can rely on.', 'iconSrc' => '/assets/quality-assured.svg', 'iconAlt' => 'Quality Assured Thumbs Up Icon'],
                                     ['id' => 'convenient-service', 'title' => 'CONVENIENT SERVICE', 'description' => 'At your location when it suits you.', 'iconSrc' => '/assets/convenient-service.svg', 'iconAlt' => 'Convenient Service Clock Icon'],
                                 ];
@@ -922,7 +924,7 @@
                                 $contactItems = $sec->items ?? [
                                     ['id' => 'phone', 'label' => 'PHONE', 'value' => '0330 127 6009', 'href' => 'tel:03301276009', 'iconSrc' => '/assets/icons/contact-phone.svg', 'iconAlt' => 'Phone Icon'],
                                     ['id' => 'email', 'label' => 'EMAIL', 'value' => 'info@mcsnetwork.co.uk', 'href' => 'mailto:info@mcsnetwork.co.uk', 'iconSrc' => '/assets/icons/contact-mail.svg', 'iconAlt' => 'Email Icon'],
-                                    ['id' => 'coverage', 'label' => 'COVERAGE', 'value' => 'Nationwide UK Service', 'iconSrc' => '/assets/icons/contact-coverage.svg', 'iconAlt' => 'Coverage Map Pin Icon'],
+                                    ['id' => 'coverage', 'label' => 'COVERAGE', 'value' => 'Launching across Scotland, coming soon UK-wide', 'iconSrc' => '/assets/icons/contact-coverage.svg', 'iconAlt' => 'Coverage Map Pin Icon'],
                                     ['id' => 'hours', 'label' => 'HOURS', 'value' => 'Mon–Sat, 8am–6pm', 'iconSrc' => '/assets/icons/contact-hours.svg', 'iconAlt' => 'Opening Hours Clock Icon'],
                                 ];
                             @endphp
@@ -1224,7 +1226,7 @@
                 <div x-show="activeTab === 'seo'" class="space-y-5">
                     <div class="space-y-1">
                         <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">SEO Meta Title</label>
-                        <input type="text" name="meta_title" value="{{ old('meta_title', $page->meta_title) }}" placeholder="e.g. MCS Network — Nationwide Caravan & Motorhome Servicing" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:border-emerald-500 transition-all font-medium">
+                        <input type="text" name="meta_title" value="{{ old('meta_title', $page->meta_title) }}" placeholder="e.g. MCS Network — Mobile Caravan & Motorhome Servicing" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:border-emerald-500 transition-all font-medium">
                     </div>
 
                     <div class="space-y-1">

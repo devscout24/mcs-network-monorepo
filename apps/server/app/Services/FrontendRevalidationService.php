@@ -108,6 +108,7 @@ class FrontendRevalidationService
         try {
             self::purgeTag('cms-page:home');
             self::purgeTag('cms-page:services');
+            self::purgeTag('cms-global');
             self::purgeTag('services:booking');
             self::purgePath('/services');
             self::purgePath('/booking');
