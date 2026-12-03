@@ -157,6 +157,12 @@
                     <input type="text" id="edit_subtitle" name="subtitle" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white">
                 </div>
 
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Button / CTA Text</label>
+                    <input type="text" id="edit_button_text" name="button_text" maxlength="50" placeholder="Book Now" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white">
+                    <p class="text-[11px] text-slate-400 mt-1">Shown on the homepage and services page card buttons (max 50 characters).</p>
+                </div>
+
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">Price From (£) *</label>
                     <input type="number" id="edit_price_from" name="price_from" step="0.01" min="0" required class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white font-mono">
@@ -247,6 +253,7 @@ function openEditModal(service) {
     document.getElementById('edit_name').value = service.name || '';
     document.getElementById('edit_slug').value = service.slug || '';
     document.getElementById('edit_subtitle').value = service.subtitle || '';
+    document.getElementById('edit_button_text').value = service.button_text || 'Book Now';
     document.getElementById('edit_price_from').value = service.price_from || '0.00';
     document.getElementById('edit_price_is_tbc').checked = Boolean(service.price_is_tbc);
     document.getElementById('edit_duration_minutes').value = service.duration_minutes || 60;

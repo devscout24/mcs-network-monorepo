@@ -137,6 +137,32 @@ class AdminBladeWebTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.services');
+        $response->assertSee('name="button_text"', false);
+        $response->assertSee('id="edit_button_text"', false);
+    }
+
+    public function test_admin_can_update_service_button_text_via_web_form(): void
+    {
+        $service = \App\Models\Service::firstOrFail();
+
+        $response = $this->actingAs($this->adminUser, 'web')
+            ->put("/admin/services/{$service->id}", [
+                'subtitle' => $service->subtitle,
+                'button_text' => 'Book Now',
+                'price_from' => $service->price_from ?? 199.00,
+                'duration_minutes' => $service->duration_minutes ?? 90,
+                'is_active' => '1',
+            ]);
+
+        $response->assertSessionHasNoErrors();
+        $service->refresh();
+        $this->assertSame('Book Now', $service->button_text);
+
+        $publicServicesResponse = $this->getJson('/api/services');
+        $publicServicesResponse->assertStatus(200);
+        $matched = collect($publicServicesResponse->json('data'))->firstWhere('id', $service->id);
+        $this->assertSame('Book Now', $matched['button_text'] ?? null);
+        $this->assertSame('Book Now', $matched['buttonText'] ?? null);
     }
 
     public function test_admin_can_deactivate_and_activate_service_via_web_form(): void
