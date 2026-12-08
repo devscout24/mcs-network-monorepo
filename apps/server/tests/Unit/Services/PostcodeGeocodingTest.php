@@ -59,7 +59,7 @@ class PostcodeGeocodingTest extends TestCase
 
     public function test_returns_null_for_unmapped_uk_postcodes(): void
     {
-        $unknown = $this->service->geocodePostcode('AB12 3CD');
+        $unknown = $this->service->geocodePostcode('ZZ99 9ZZ');
 
         $this->assertNull($unknown);
     }
