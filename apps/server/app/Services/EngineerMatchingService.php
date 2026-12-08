@@ -55,16 +55,15 @@ class EngineerMatchingService
             return null;
         }
 
-        $bookingDate = Carbon::parse($booking->preferred_date);
-        $dayOfWeek = $bookingDate->dayOfWeek;
+        $bookingDateStr = Carbon::parse($booking->preferred_date)->format('Y-m-d');
+        $preferredSlot = $booking->preferred_time_slot;
 
-        // Check if referred engineer covers this customer and is available
+        // Check if referred engineer covers this customer and is available on that exact date & slot
         $chosenEngineer = null;
         if ($referredEngineerId) {
             foreach ($covering as $cov) {
                 if ($cov['engineer']->id == $referredEngineerId) {
-                    $sched = $cov['engineer']->schedules->firstWhere('day_of_week', $dayOfWeek);
-                    if ($sched && $sched->is_available) {
+                    if ($this->availabilityService->isEngineerAvailableOnDateSlot($cov['engineer'], $bookingDateStr, $preferredSlot)) {
                         $chosenEngineer = $cov['engineer'];
                         break;
                     }
@@ -86,10 +85,13 @@ class EngineerMatchingService
                 return null;
             }
 
-            // Filter engineers working on that day
-            $candidates = array_filter($covering, function ($item) use ($dayOfWeek) {
-                $schedule = $item['engineer']->schedules->firstWhere('day_of_week', $dayOfWeek);
-                return $schedule && $schedule->is_available;
+            // Filter engineers genuinely available in their diary on that date & time slot
+            $candidates = array_filter($covering, function ($item) use ($bookingDateStr, $preferredSlot) {
+                return $this->availabilityService->isEngineerAvailableOnDateSlot(
+                    $item['engineer'],
+                    $bookingDateStr,
+                    $preferredSlot
+                );
             });
 
             if (empty($candidates)) {

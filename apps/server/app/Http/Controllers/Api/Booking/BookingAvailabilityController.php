@@ -27,6 +27,9 @@ class BookingAvailabilityController extends Controller
             return $this->errorResponse($result['message'], 404);
         }
 
-        return $this->successResponse($result, 'Coverage confirmed and available slots generated.');
+        return $this->successResponse(
+            $result,
+            $result['message'] ?? 'Coverage confirmed and available slots generated.'
+        );
     }
 }

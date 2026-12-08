@@ -21,6 +21,7 @@ export interface StepScheduleProps {
   selectedTimeSlotId: string;
   location: BookingLocation;
   selectedServices: readonly BookingServiceOption[];
+  assignedEngineerName?: string;
   onSelectDate: (dateId: string) => void;
   onSelectTimeSlot: (slotId: string) => void;
   onContinue: () => void;
@@ -59,6 +60,7 @@ export function StepSchedule({
   selectedTimeSlotId,
   location,
   selectedServices,
+  assignedEngineerName,
   onSelectDate,
   onSelectTimeSlot,
   onContinue,
@@ -66,7 +68,12 @@ export function StepSchedule({
   onChangePrevious,
   className,
 }: StepScheduleProps) {
-  const isFormValid = Boolean(selectedDateId && selectedTimeSlotId);
+  const isFormValid = Boolean(
+    selectedDateId &&
+    selectedTimeSlotId &&
+    dates.length > 0 &&
+    timeSlots.length > 0
+  );
   const selectedDateOption = dates.find((d) => d.id === selectedDateId);
 
   const primaryService = selectedServices[0];
@@ -124,8 +131,16 @@ export function StepSchedule({
 
           {dates.length === 0 ? (
             <div className="p-6 text-center border border-dashed rounded-xl border-border bg-slate-50/50 dark:bg-slate-900/30">
-              <p className="text-sm font-medium text-foreground">No available slots returned for this area.</p>
-              <p className="text-xs text-muted-foreground mt-1">Please verify your postcode or choose a different location.</p>
+              <p className="text-sm font-medium text-foreground">
+                {assignedEngineerName
+                  ? `No available diary slots for ${assignedEngineerName} in the upcoming booking window.`
+                  : "No available diary slots returned for this area."}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {assignedEngineerName
+                  ? "This engineer's diary is currently full or unavailable. Please try again later or contact our support team."
+                  : "Please verify your postcode or choose a different location."}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -178,32 +193,40 @@ export function StepSchedule({
           <h2 className="text-sm font-bold text-foreground tracking-tight mb-3">
             Choose a time
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {timeSlots.map((slot) => {
-              const isSelected = slot.id === selectedTimeSlotId;
+          {timeSlots.length === 0 ? (
+            <div className="p-4 text-center border border-dashed rounded-xl border-border bg-slate-50/50 dark:bg-slate-900/30">
+              <p className="text-xs text-muted-foreground">
+                No arrival time slots available for this date.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {timeSlots.map((slot) => {
+                const isSelected = slot.id === selectedTimeSlotId;
 
-              return (
-                <button
-                  key={slot.id}
-                  type="button"
-                  onClick={() => onSelectTimeSlot(slot.id)}
-                  aria-label={`Select ${slot.title} time slot: ${slot.timeRange}`}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    "p-4 rounded-xl border text-left transition-all cursor-pointer",
-                    isSelected
-                      ? "bg-primary/[0.05] border-2 border-primary ring-1 ring-primary/20"
-                      : "bg-card border-border hover:border-slate-300 dark:hover:border-slate-700"
-                  )}
-                >
-                  <p className="text-sm font-bold text-foreground">{slot.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {slot.timeRange}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => onSelectTimeSlot(slot.id)}
+                    aria-label={`Select ${slot.title} time slot: ${slot.timeRange}`}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "p-4 rounded-xl border text-left transition-all cursor-pointer",
+                      isSelected
+                        ? "bg-primary/[0.05] border-2 border-primary ring-1 ring-primary/20"
+                        : "bg-card border-border hover:border-slate-300 dark:hover:border-slate-700"
+                    )}
+                  >
+                    <p className="text-sm font-bold text-foreground">{slot.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {slot.timeRange}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Submit & Navigation */}

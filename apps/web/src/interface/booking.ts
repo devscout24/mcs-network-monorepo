@@ -49,6 +49,8 @@ export interface BookingDateOption {
   readonly dayOfWeek: string;
   readonly dayNumber: string;
   readonly fullDateString: string;
+  readonly time_slots?: readonly BookingTimeSlotOption[];
+  readonly timeSlots?: readonly BookingTimeSlotOption[];
 }
 
 /**
@@ -138,6 +140,7 @@ export interface BookingWizardContent {
 export interface CoverageCheckResult {
   covered: boolean;
   is_nationwide_dispatch?: boolean;
+  is_qr_scoped?: boolean;
   postcode?: string;
   message?: string;
   engineers_count?: number;

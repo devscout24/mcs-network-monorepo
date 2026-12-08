@@ -101,13 +101,18 @@ export const bookingService = {
       });
 
       if (res && res.data) {
+        const backendDates = Array.isArray(res.data.dates) ? res.data.dates : [];
+        const backendTimeSlots = Array.isArray(res.data.time_slots)
+          ? res.data.time_slots
+          : [];
+
         return {
           covered: res.data.covered ?? true,
           postcode: res.data.postcode || cleanPostcode,
-          message: res.message,
+          message: res.data.message || res.message,
           engineers_count: res.data.engineers_count,
-          dates: res.data.dates && res.data.dates.length > 0 ? res.data.dates : generateUpcomingBookingDates(),
-          time_slots: res.data.time_slots && res.data.time_slots.length > 0 ? res.data.time_slots : BOOKING_TIME_SLOTS,
+          dates: backendDates,
+          time_slots: backendTimeSlots,
         };
       }
     } catch (error: unknown) {
@@ -118,6 +123,21 @@ export const bookingService = {
           message:
             error.message ||
             "We currently do not have a certified mobile engineer covering this postcode area. Please contact our support team.",
+        };
+      }
+
+      if (engineerSlug) {
+        logger.warn(
+          `[BookingService] QR diary availability check failed for "${cleanPostcode}" (${engineerSlug}).`,
+          error
+        );
+        return {
+          covered: false,
+          postcode: cleanPostcode,
+          dates: [],
+          time_slots: [],
+          message:
+            "We could not load this engineer's diary availability right now. Please try again in a moment.",
         };
       }
 

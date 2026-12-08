@@ -18,6 +18,7 @@ class Engineer extends Model
         'service_area',
         'service_radius_miles',
         'postcode',
+        'covered_postcodes',
         'latitude',
         'longitude',
         'qualifications',
@@ -32,6 +33,7 @@ class Engineer extends Model
     protected function casts(): array
     {
         return [
+            'covered_postcodes' => 'array',
             'qualifications' => 'array',
             'insurance_expiry' => 'date',
             'is_available' => 'boolean',
@@ -41,6 +43,105 @@ class Engineer extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
         ];
+    }
+
+    /**
+     * Normalize a comma/newline/space-separated list (or array) of UK postcode areas/districts/full postcodes.
+     *
+     * @return list<string>
+     */
+    public static function parsePostcodeList(mixed $input): array
+    {
+        if (is_null($input)) {
+            return [];
+        }
+
+        $rawItems = is_array($input)
+            ? $input
+            : (preg_split('/[\r\n,;]+/', (string) $input) ?: []);
+
+        $normalized = [];
+        foreach ($rawItems as $item) {
+            $trimmed = strtoupper(trim((string) $item));
+            if ($trimmed === '') {
+                continue;
+            }
+            // If someone pasted space-separated prefixes like "G ML PA KA" (no full inward code), split on spaces
+            if (preg_match('/^[A-Z]{1,2}\d{0,2}[A-Z]?(\s+[A-Z]{1,2}\d{0,2}[A-Z]?)+$/', $trimmed)
+                && !preg_match('/^[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}$/', $trimmed)) {
+                $parts = preg_split('/\s+/', $trimmed) ?: [];
+            } else {
+                $parts = [$trimmed];
+            }
+
+            foreach ($parts as $part) {
+                $clean = strtoupper(preg_replace('/[^A-Z0-9]/', '', $part) ?? '');
+                if ($clean !== '' && preg_match('/^[A-Z]{1,2}[0-9A-Z]{0,6}$/', $clean)) {
+                    $normalized[$clean] = $clean;
+                }
+            }
+        }
+
+        return array_values($normalized);
+    }
+
+    /**
+     * Check whether this engineer has an explicit list of covered postcodes configured.
+     */
+    public function hasExplicitPostcodeList(): bool
+    {
+        return !empty($this->covered_postcodes) && is_array($this->covered_postcodes);
+    }
+
+    /**
+     * Check whether a customer UK postcode matches this engineer's explicit covered_postcodes list.
+     * Handles area codes (e.g. "G", "ML", "EH"), outward districts (e.g. "G4", "G40", "EH1"),
+     * and full postcodes (e.g. "G40 2AA") without false prefix collisions (e.g. "G" never matches "GU1").
+     */
+    public function coversPostcodeExplicitly(string $postcode): bool
+    {
+        if (!$this->hasExplicitPostcodeList()) {
+            return false;
+        }
+
+        $clean = strtoupper(preg_replace('/[^A-Z0-9]/', '', $postcode) ?? '');
+        if ($clean === '') {
+            return false;
+        }
+
+        // Split UK postcode into outward code (e.g. G40, GU1, EH1) and area letters (e.g. G, GU, EH)
+        $outward = preg_match('/^([A-Z]{1,2}\d[A-Z\d]?)\d[A-Z]{2}$/', $clean, $m) ? $m[1] : $clean;
+        $area = preg_match('/^([A-Z]{1,2})/', $outward, $am) ? $am[1] : '';
+
+        foreach ($this->covered_postcodes as $rule) {
+            $ruleClean = strtoupper(preg_replace('/[^A-Z0-9]/', '', (string) $rule) ?? '');
+            if ($ruleClean === '') {
+                continue;
+            }
+
+            // 1. Letters-only UK postcode area (e.g. "G", "ML", "EH", "PA")
+            if (ctype_alpha($ruleClean)) {
+                if ($area === $ruleClean) {
+                    return true;
+                }
+                continue;
+            }
+
+            // 2. Full postcode rule (ends with inward digit + 2 letters)
+            if (preg_match('/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/', $ruleClean)) {
+                if ($clean === $ruleClean) {
+                    return true;
+                }
+                continue;
+            }
+
+            // 3. Outward district rule (e.g. "G4", "G40", "EH1", "KY11", "EC1A")
+            if ($outward === $ruleClean) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -9,9 +9,11 @@ use App\Http\Resources\BookingResource;
 use App\Mail\BookingConfirmedMail;
 use App\Models\Booking;
 use App\Models\BookingItem;
+use App\Models\Engineer;
 use App\Models\Job;
 use App\Models\Service;
 use App\Models\Vehicle;
+use App\Services\AvailabilityService;
 use App\Services\EngineerMatchingService;
 use App\Services\StripePaymentService;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +27,8 @@ class BookingController extends Controller
 {
     public function __construct(
         protected StripePaymentService $stripeService,
-        protected EngineerMatchingService $matchingService
+        protected EngineerMatchingService $matchingService,
+        protected AvailabilityService $availabilityService
     ) {}
 
     /**
@@ -47,25 +50,54 @@ class BookingController extends Controller
         }
         $depositAmount = $totalAmount; // Pre-auth hold covers full booking amount
 
-        return DB::transaction(function () use ($validated, $services, $totalAmount, $depositAmount) {
+        // 2. For QR / direct engineer bookings, strictly validate postcode coverage & live diary availability
+        $refSlug = !empty($validated['engineer_slug'])
+            ? trim((string) $validated['engineer_slug'])
+            : (!empty($validated['referral_code']) ? trim((string) $validated['referral_code']) : null);
+
+        $referredEngineer = null;
+        if ($refSlug) {
+            $referredEngineer = Engineer::whereRaw('LOWER(slug) = ?', [strtolower($refSlug)])
+                ->orWhere('id', is_numeric($refSlug) ? (int) $refSlug : 0)
+                ->with(['user', 'schedules', 'scheduleOverrides'])
+                ->first();
+
+            if ($referredEngineer) {
+                $engName = $referredEngineer->user?->name ?? 'the selected engineer';
+                $coords = $this->availabilityService->geocodePostcode($validated['customer_postcode']);
+                $coverage = $this->availabilityService->engineerCoversPostcode(
+                    $referredEngineer,
+                    $validated['customer_postcode'],
+                    $coords
+                );
+
+                if (!$coverage['covered']) {
+                    return $this->errorResponse(
+                        "{$engName} does not cover postcode " . strtoupper(trim($validated['customer_postcode'])) . '.',
+                        422
+                    );
+                }
+
+                if (!$this->availabilityService->isEngineerAvailableOnDateSlot(
+                    $referredEngineer,
+                    $validated['preferred_date'],
+                    $validated['preferred_time_slot']
+                )) {
+                    return $this->errorResponse(
+                        "The selected date and time slot are not available in {$engName}'s diary. Please choose another available slot.",
+                        422
+                    );
+                }
+            }
+        }
+
+        return DB::transaction(function () use ($validated, $services, $totalAmount, $depositAmount, $referredEngineer) {
             // Generate unique reference e.g. MCS-2026-9812
             $reference = 'MCS-' . date('Y') . '-' . strtoupper(Str::random(5));
 
             $notes = $validated['notes'] ?? null;
-            $referredEngineerId = null;
+            $referredEngineerId = $referredEngineer?->id;
             $isFlyerBooking = !empty($validated['is_flyer_booking']);
-
-            if (!empty($validated['engineer_slug'])) {
-                $refEng = \App\Models\Engineer::where('slug', $validated['engineer_slug'])->first();
-                if ($refEng) {
-                    $referredEngineerId = $refEng->id;
-                }
-            } elseif (!empty($validated['referral_code'])) {
-                $refEng = \App\Models\Engineer::where('slug', $validated['referral_code'])->first();
-                if ($refEng) {
-                    $referredEngineerId = $refEng->id;
-                }
-            }
 
             if ($referredEngineerId) {
                 $refTag = "[REF:eng={$referredEngineerId}:flyer=" . ($isFlyerBooking ? '1' : '0') . "]";
