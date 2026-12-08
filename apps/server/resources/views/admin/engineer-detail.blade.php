@@ -95,10 +95,10 @@
                     </div>
                 @endif
 
-                <!-- Admin Edit Location & Service Radius -->
+                <!-- Admin Edit Location, Covered Postcodes & Service Radius -->
                 <form method="POST" action="{{ route('admin.engineers.location', $engineer->id) }}" class="p-4 rounded-2xl bg-white/2 border border-white/5 space-y-3">
                     @csrf
-                    <div class="text-[10px] uppercase font-bold text-slate-400">Coverage Area &amp; Base Location (Postcode Matching)</div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400">Coverage Area, Postcodes &amp; Base Location (Postcode Matching)</div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1">Base Postcode</label>
@@ -113,9 +113,20 @@
                             <input type="number" name="service_radius_miles" value="{{ old('service_radius_miles', $engineer->service_radius_miles ?? 35) }}" required min="5" max="250" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500">
                         </div>
                     </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Covered Postcodes List <span class="text-slate-500">(comma or line separated — e.g. G, ML, PA, KA, FK or EH1, EH2, KY11)</span></label>
+                        <textarea name="covered_postcodes" rows="2" placeholder="e.g. G, ML, PA, KA, FK, EH1, EH2" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono uppercase focus:outline-none focus:border-emerald-500">{{ old('covered_postcodes', is_array($engineer->covered_postcodes) ? implode(', ', $engineer->covered_postcodes) : '') }}</textarea>
+                        @if(!empty($engineer->covered_postcodes))
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                @foreach($engineer->covered_postcodes as $pc)
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono font-bold">{{ $pc }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                     <div class="flex items-center justify-between gap-3 pt-1">
-                        <span class="text-[11px] text-slate-500">Saving automatically updates lat/lng coordinates via postcodes.io for customer postcode matching.</span>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">Save Location</button>
+                        <span class="text-[11px] text-slate-500">When Covered Postcodes are set, bookings match that exact list; leave blank to match by Base Postcode + Radius miles.</span>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">Save Location &amp; Postcodes</button>
                     </div>
                 </form>
 

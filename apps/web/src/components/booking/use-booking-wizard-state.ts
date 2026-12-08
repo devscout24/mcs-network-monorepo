@@ -4,7 +4,7 @@
  * Handles search param hydration, QR engineer lookup, step progression, Stripe return verification, and checkout redirect.
  */
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { bookingService } from "@/lib/api/services/booking.service";
@@ -294,6 +294,14 @@ export function useBookingWizardState({
     }
   }, [searchParams, isConfirmed, isVerifyingReturn]);
 
+  // Immediately resolve QR engineer slug from profile or URL param (prevents race condition before profile loads)
+  const qrEngineerSlug = useMemo(() => {
+    const fromProfile = assignedEngineer?.id?.trim();
+    if (fromProfile) return fromProfile;
+    const fromUrl = (engineerParam || qrParam || "").trim();
+    return fromUrl || undefined;
+  }, [assignedEngineer?.id, engineerParam, qrParam]);
+
   // Selected entities resolution
   const selectedServices = useMemo(() => {
     return services.filter((s) => formData.selectedServiceIds.includes(s.id));
@@ -304,25 +312,91 @@ export function useBookingWizardState({
     return availableDates.find((d) => d.id === formData.selectedDateId);
   }, [formData.selectedDate, formData.selectedDateId, availableDates]);
 
+  // Per-date time slots from the engineer's real diary (falls back to global availableTimeSlots only if date has no per-day list)
+  const activeTimeSlots = useMemo<readonly BookingTimeSlotOption[]>(() => {
+    if (availableDates.length === 0) {
+      return [];
+    }
+    const perDateSlots = selectedDate?.time_slots ?? selectedDate?.timeSlots;
+    if (Array.isArray(perDateSlots)) {
+      return perDateSlots;
+    }
+    return availableTimeSlots;
+  }, [availableDates.length, selectedDate, availableTimeSlots]);
+
   const selectedTimeSlot = useMemo(() => {
     if (formData.selectedTimeSlot) return formData.selectedTimeSlot;
-    return availableTimeSlots.find((t) => t.id === formData.selectedTimeSlotId);
-  }, [formData.selectedTimeSlot, formData.selectedTimeSlotId, availableTimeSlots]);
+    return activeTimeSlots.find((t) => t.id === formData.selectedTimeSlotId);
+  }, [formData.selectedTimeSlot, formData.selectedTimeSlotId, activeTimeSlots]);
 
-  const handleCoverageResult = (result: CoverageCheckResult) => {
-    if (result.dates && result.dates.length > 0) {
+  const handleSelectDate = useCallback(
+    (dateId: string) => {
+      const nextDate = availableDates.find((d) => d.id === dateId);
+      const nextSlots = nextDate?.time_slots ?? nextDate?.timeSlots ?? availableTimeSlots;
+
+      setFormData((prev) => {
+        const stillValid = nextSlots.some((t) => t.id === prev.selectedTimeSlotId);
+        return {
+          ...prev,
+          selectedDateId: dateId,
+          selectedTimeSlotId: stillValid
+            ? prev.selectedTimeSlotId
+            : (nextSlots[0]?.id ?? ""),
+        };
+      });
+    },
+    [availableDates, availableTimeSlots]
+  );
+
+  const handleCoverageResult = useCallback((result: CoverageCheckResult) => {
+    if (!result.covered) {
+      setAvailableDates([]);
+      setAvailableTimeSlots([]);
+      setFormData((prev) => ({
+        ...prev,
+        selectedDateId: "",
+        selectedTimeSlotId: "",
+      }));
+      return;
+    }
+
+    if (Array.isArray(result.dates)) {
       setAvailableDates(result.dates);
-      if (!result.dates.some((d) => d.id === formData.selectedDateId)) {
-        setFormData((prev) => ({ ...prev, selectedDateId: result.dates![0].id }));
-      }
+      const resultTimeSlots = Array.isArray(result.time_slots) ? result.time_slots : [];
+      setAvailableTimeSlots(resultTimeSlots);
+
+      setFormData((prev) => {
+        const nextDate =
+          result.dates!.find((d) => d.id === prev.selectedDateId) ??
+          result.dates![0];
+        const nextDateSlots =
+          nextDate?.time_slots ??
+          nextDate?.timeSlots ??
+          resultTimeSlots;
+        const nextDateId = nextDate?.id ?? "";
+        const nextSlotId = nextDateSlots.some((t) => t.id === prev.selectedTimeSlotId)
+          ? prev.selectedTimeSlotId
+          : (nextDateSlots[0]?.id ?? "");
+
+        return {
+          ...prev,
+          selectedDateId: nextDateId,
+          selectedTimeSlotId: nextSlotId,
+        };
+      });
+      return;
     }
-    if (result.time_slots && result.time_slots.length > 0) {
+
+    if (Array.isArray(result.time_slots)) {
       setAvailableTimeSlots(result.time_slots);
-      if (!result.time_slots.some((t) => t.id === formData.selectedTimeSlotId)) {
-        setFormData((prev) => ({ ...prev, selectedTimeSlotId: result.time_slots![0].id }));
-      }
+      setFormData((prev) => ({
+        ...prev,
+        selectedTimeSlotId: result.time_slots!.some((t) => t.id === prev.selectedTimeSlotId)
+          ? prev.selectedTimeSlotId
+          : (result.time_slots![0]?.id ?? ""),
+      }));
     }
-  };
+  }, []);
 
   // Step 1 service toggles
   const handleToggleService = (serviceId: string) => {
@@ -455,6 +529,8 @@ export function useBookingWizardState({
     setFormData,
     availableDates,
     availableTimeSlots,
+    activeTimeSlots,
+    qrEngineerSlug,
     bookingReference,
     isSubmitting,
     isConfirmed,
@@ -465,6 +541,7 @@ export function useBookingWizardState({
     selectedDate,
     selectedTimeSlot,
     stepConfig,
+    handleSelectDate,
     handleCoverageResult,
     handleToggleService,
     handleSelectSingleAndContinue,

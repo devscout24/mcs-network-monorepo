@@ -27,6 +27,7 @@ class AdminEngineerWebController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('postcode', 'like', "%{$search}%")
+                  ->orWhere('covered_postcodes', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
@@ -74,7 +75,7 @@ class AdminEngineerWebController extends Controller
     }
 
     /**
-     * Update engineer base postcode, service area, and travel radius (auto-geocoding via postcodes.io).
+     * Update engineer base postcode, covered postcodes list, service area, and travel radius.
      */
     public function updateEngineerLocation(Request $request, int $id)
     {
@@ -82,23 +83,30 @@ class AdminEngineerWebController extends Controller
             'postcode' => ['required', 'string', 'max:15'],
             'service_area' => ['required', 'string', 'max:255'],
             'service_radius_miles' => ['required', 'integer', 'min:5', 'max:250'],
+            'covered_postcodes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $engineer = Engineer::findOrFail($id);
         $cleanPostcode = strtoupper(trim($validated['postcode']));
         $coords = app(\App\Services\AvailabilityService::class)->geocodePostcode($cleanPostcode);
+        $parsedPostcodes = Engineer::parsePostcodeList($validated['covered_postcodes'] ?? '');
 
         $engineer->update([
             'postcode' => $cleanPostcode,
+            'covered_postcodes' => !empty($parsedPostcodes) ? $parsedPostcodes : null,
             'service_area' => trim($validated['service_area']),
             'service_radius_miles' => (int) $validated['service_radius_miles'],
             'latitude' => $coords['lat'] ?? $engineer->latitude,
             'longitude' => $coords['lng'] ?? $engineer->longitude,
         ]);
 
+        $postcodeSummary = !empty($parsedPostcodes)
+            ? count($parsedPostcodes) . ' covered postcode(s) saved.'
+            : 'Using base postcode + travel radius.';
+
         return back()->with('success', $coords
-            ? "Location & radius updated for {$cleanPostcode} (coordinates matched)."
-            : "Location & radius updated for {$cleanPostcode} (could not geocode postcode; previous coordinates kept)."
+            ? "Coverage updated for {$cleanPostcode} (coordinates matched). {$postcodeSummary}"
+            : "Coverage updated for {$cleanPostcode}. {$postcodeSummary}"
         );
     }
 }

@@ -61,7 +61,8 @@ export function BookingWizard({
     formData,
     setFormData,
     availableDates,
-    availableTimeSlots,
+    activeTimeSlots,
+    qrEngineerSlug,
     bookingReference,
     isSubmitting,
     isConfirmed,
@@ -72,6 +73,7 @@ export function BookingWizard({
     selectedDate,
     selectedTimeSlot,
     stepConfig,
+    handleSelectDate,
     handleCoverageResult,
     handleToggleService,
     handleSelectSingleAndContinue,
@@ -153,7 +155,7 @@ export function BookingWizard({
           <StepLocation
             location={formData.location}
             selectedServices={selectedServices}
-            engineerSlug={assignedEngineer?.id}
+            engineerSlug={qrEngineerSlug}
             onUpdateLocation={handleUpdateLocation}
             onCoverageResult={handleCoverageResult}
             onContinue={() => goToStep(3)}
@@ -166,14 +168,13 @@ export function BookingWizard({
         {currentStep === 3 && (
           <StepSchedule
             dates={availableDates}
-            timeSlots={availableTimeSlots}
+            timeSlots={activeTimeSlots}
             selectedDateId={formData.selectedDateId}
             selectedTimeSlotId={formData.selectedTimeSlotId}
             location={formData.location}
             selectedServices={selectedServices}
-            onSelectDate={(dateId) =>
-              setFormData((prev) => ({ ...prev, selectedDateId: dateId }))
-            }
+            assignedEngineerName={(formData.assignedEngineer ?? assignedEngineer)?.name}
+            onSelectDate={handleSelectDate}
             onSelectTimeSlot={(slotId) =>
               setFormData((prev) => ({ ...prev, selectedTimeSlotId: slotId }))
             }
