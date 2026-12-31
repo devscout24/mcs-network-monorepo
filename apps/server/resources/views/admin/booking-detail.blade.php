@@ -244,6 +244,8 @@
                     @endif
                 </div>
 
+                @include('admin.partials.engineer-unavailable-notice', ['job' => $booking->job])
+
                 @if($booking->job && $booking->job->engineer && $booking->job->engineer->user)
                     @php $eng = $booking->job->engineer; @endphp
                     <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3 text-xs">

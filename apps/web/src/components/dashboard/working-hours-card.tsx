@@ -40,7 +40,7 @@ export function WorkingHoursCard({
   return (
     <div
       className={cn(
-        "bg-white border border-[#edf1f3] rounded-2xl p-5 sm:p-6 shadow-xs mt-6 transition-all",
+        "bg-white border border-[#edf1f3] rounded-2xl p-5 sm:p-6 shadow-xs transition-all",
         className
       )}
     >

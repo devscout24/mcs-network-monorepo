@@ -25,13 +25,15 @@ class AdminBookingWebController extends Controller
         $status = $request->get('status', 'all');
         $search = $request->get('search');
 
-        $query = Booking::with(['vehicle', 'job.engineer.user', 'items.service'])->latest();
+        $query = Booking::with(['vehicle', 'job.engineer.user', 'job.referredEngineer.user', 'items.service'])->latest();
 
         if ($status === 'unassigned') {
             $query->whereIn('status', ['pending', 'confirmed'])
-                  ->where(function ($q) {
-                      $q->doesntHave('job')->orWhereHas('job', fn($jq) => $jq->whereNull('engineer_id'));
-                  });
+                ->where(function ($q) {
+                    $q->doesntHave('job')->orWhereHas('job', fn ($jq) => $jq->whereNull('engineer_id'));
+                });
+        } elseif ($status === 'engineer_unavailable') {
+            $query->whereHas('job', fn ($jq) => $jq->requestedEngineerUnavailable());
         } elseif ($status !== 'all') {
             $query->where('status', $status);
         }
@@ -39,14 +41,14 @@ class AdminBookingWebController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('reference', 'like', "%{$search}%")
-                  ->orWhere('customer_name', 'like', "%{$search}%")
-                  ->orWhere('customer_email', 'like', "%{$search}%")
-                  ->orWhere('customer_postcode', 'like', "%{$search}%");
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_email', 'like', "%{$search}%")
+                    ->orWhere('customer_postcode', 'like', "%{$search}%");
             });
         }
 
         $bookings = $query->paginate(15)->withQueryString();
-        $engineers = Engineer::with('user')->whereHas('user', fn($q) => $q->where('is_active', true))->get();
+        $engineers = Engineer::with('user')->whereHas('user', fn ($q) => $q->where('is_active', true))->get();
 
         return view('admin.bookings', compact('bookings', 'engineers', 'status', 'search'));
     }
@@ -60,13 +62,14 @@ class AdminBookingWebController extends Controller
             'items.service',
             'vehicle',
             'job.engineer.user',
+            'job.referredEngineer.user',
             'job.checklistResponses',
             'job.photos',
             'job.review',
             'job.earning',
         ])->findOrFail($id);
 
-        $engineers = Engineer::with('user')->whereHas('user', fn($q) => $q->where('is_active', true))->get();
+        $engineers = Engineer::with('user')->whereHas('user', fn ($q) => $q->where('is_active', true))->get();
 
         return view('admin.booking-detail', compact('booking', 'engineers'));
     }
@@ -94,11 +97,11 @@ class AdminBookingWebController extends Controller
 
         $engineer = Engineer::with('user')->find($validated['engineer_id']);
 
-        if (!empty($booking->customer_email) && $engineer) {
+        if (! empty($booking->customer_email) && $engineer) {
             try {
                 Mail::to($booking->customer_email)->send(new CustomerEngineerAssignedMail($booking, $engineer));
             } catch (\Throwable $e) {
-                Log::warning("Failed to dispatch CustomerEngineerAssignedMail for booking #{$booking->id}: " . $e->getMessage());
+                Log::warning("Failed to dispatch CustomerEngineerAssignedMail for booking #{$booking->id}: ".$e->getMessage());
             }
         }
 
@@ -106,7 +109,7 @@ class AdminBookingWebController extends Controller
             try {
                 Mail::to($engineer->user->email)->send(new EngineerJobAssignedMail($engineer, $job));
             } catch (\Throwable $e) {
-                Log::warning("Failed to dispatch EngineerJobAssignedMail for job #{$job->id}: " . $e->getMessage());
+                Log::warning("Failed to dispatch EngineerJobAssignedMail for job #{$job->id}: ".$e->getMessage());
             }
         }
 
@@ -126,7 +129,7 @@ class AdminBookingWebController extends Controller
 
         $booking->update([
             'status' => 'cancelled',
-            'notes' => ($booking->notes ? $booking->notes . "\n" : '') . "Cancellation: " . $reason,
+            'notes' => ($booking->notes ? $booking->notes."\n" : '').'Cancellation: '.$reason,
         ]);
 
         if ($booking->job) {
@@ -135,13 +138,13 @@ class AdminBookingWebController extends Controller
 
         // Send cancellation email to customer
         try {
-            if (!empty($booking->customer_email)) {
+            if (! empty($booking->customer_email)) {
                 Mail::to($booking->customer_email)->send(
                     new BookingCancelledMail($booking, $reason)
                 );
             }
         } catch (\Throwable $e) {
-            Log::warning("Failed to send booking cancellation email to {$booking->customer_email}: " . $e->getMessage());
+            Log::warning("Failed to send booking cancellation email to {$booking->customer_email}: ".$e->getMessage());
         }
 
         Log::info('Booking cancelled by admin', [
@@ -162,7 +165,7 @@ class AdminBookingWebController extends Controller
         $booking = Booking::findOrFail($id);
 
         $request->validate([
-            'refund_amount' => 'nullable|numeric|min:0.50|max:' . $booking->total_amount,
+            'refund_amount' => 'nullable|numeric|min:0.50|max:'.$booking->total_amount,
             'reason' => 'nullable|string|max:255',
         ]);
 
@@ -180,19 +183,20 @@ class AdminBookingWebController extends Controller
             ]);
 
             try {
-                if (!empty($booking->customer_email)) {
+                if (! empty($booking->customer_email)) {
                     Mail::to($booking->customer_email)->send(
                         new PaymentRefundedMail($booking, $amount ?? (float) $booking->total_amount, $reason)
                     );
                 }
             } catch (\Throwable $e) {
-                Log::warning("Failed to send refund email: " . $e->getMessage());
+                Log::warning('Failed to send refund email: '.$e->getMessage());
             }
 
             $formatted = number_format($amount ?? (float) $booking->total_amount, 2);
+
             return back()->with('success', "Refund of £{$formatted} processed successfully.");
         } catch (\Throwable $e) {
-            return back()->with('error', "Failed to process refund: " . $e->getMessage());
+            return back()->with('error', 'Failed to process refund: '.$e->getMessage());
         }
     }
 }

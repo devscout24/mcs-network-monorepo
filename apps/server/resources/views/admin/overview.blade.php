@@ -130,6 +130,46 @@
         </div>
     </div>
 
+    <!-- Requested (QR / direct link) engineer was unavailable -->
+    @if($engineer_unavailable_bookings->isNotEmpty())
+        <div class="glass-panel rounded-3xl p-6">
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-sm font-bold text-white tracking-wide uppercase">Requested Engineer Unavailable ({{ $kpis['engineer_unavailable_bookings'] }})</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Customers who booked a specific engineer who was not free. A nearby engineer is assigned automatically when one is available.</p>
+                </div>
+                <a href="{{ route('admin.bookings', ['status' => 'engineer_unavailable']) }}" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap">View All</a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-white/5 text-slate-400 uppercase tracking-wider text-[10px]">
+                            <th class="pb-3 pr-4 font-semibold">Reference</th>
+                            <th class="pb-3 pr-4 font-semibold">Customer</th>
+                            <th class="pb-3 pr-4 font-semibold">Appointment</th>
+                            <th class="pb-3 pr-4 font-semibold">Requested</th>
+                            <th class="pb-3 pr-4 font-semibold">Reason</th>
+                            <th class="pb-3 font-semibold">Now With</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        @foreach($engineer_unavailable_bookings as $b)
+                            <tr class="hover:bg-white/[0.02] transition-colors">
+                                <td class="py-3.5 pr-4 font-mono font-bold text-emerald-400"><a href="{{ route('admin.bookings.show', $b->id) }}" class="hover:underline">{{ $b->reference }}</a></td>
+                                <td class="py-3.5 pr-4 font-medium text-white">{{ $b->customer_name }} <span class="font-mono text-slate-400">{{ $b->customer_postcode }}</span></td>
+                                <td class="py-3.5 pr-4 text-slate-300">{{ $b->preferred_date->format('D j M Y') }}<div class="text-[10px] text-slate-400">{{ $b->preferred_time_slot }}</div></td>
+                                <td class="py-3.5 pr-4 text-slate-300">{{ $b->job->referredEngineer?->user?->name ?? 'Former engineer' }}</td>
+                                <td class="py-3.5 pr-4 text-slate-300">{{ $b->job->referred_unavailable_reason }}</td>
+                                <td class="py-3.5 font-semibold {{ $b->job->engineer ? 'text-white' : 'text-amber-400' }}">{{ $b->job->engineer?->user?->name ?? 'Needs an engineer' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <!-- Recent Bookings Feed -->
     <div class="glass-panel rounded-3xl p-6">
         <div class="flex items-center justify-between mb-5">

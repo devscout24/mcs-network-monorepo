@@ -12,6 +12,7 @@
             $tabs = [
                 'all' => 'All Bookings',
                 'unassigned' => 'Unassigned',
+                'engineer_unavailable' => 'Requested Engineer Unavailable',
                 'pending' => 'Pending Assignment',
                 'assigned' => 'Assigned',
                 'confirmed' => 'Confirmed',
@@ -124,6 +125,11 @@
                                     <span class="text-slate-400 font-semibold text-[11px] bg-white/5 border border-white/10 px-2 py-0.5 rounded">
                                         Unassigned
                                     </span>
+                                @endif
+                                @if($b->job?->requestedEngineerWasUnavailable())
+                                    <div class="mt-1 text-[10px] text-amber-400" title="{{ $b->job->referred_unavailable_reason }}">
+                                        {{ $b->job->auto_reassigned_at ? 'Auto-assigned · requested' : 'Requested' }} {{ $b->job->referredEngineer?->user?->name ?? 'former engineer' }}
+                                    </div>
                                 @endif
                             </td>
                             <td class="p-4 text-right">

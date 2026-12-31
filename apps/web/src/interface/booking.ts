@@ -141,6 +141,10 @@ export interface CoverageCheckResult {
   covered: boolean;
   is_nationwide_dispatch?: boolean;
   is_qr_scoped?: boolean;
+  /** True when the requested engineer has no free dates and nearby engineers' dates are returned instead. */
+  is_nearby_fallback?: boolean;
+  /** Days the chosen engineer is off or fully booked; displayed but not selectable. */
+  unavailable_dates?: readonly BookingDateOption[];
   postcode?: string;
   message?: string;
   engineers_count?: number;
@@ -186,6 +190,12 @@ export interface ConfirmedBookingDetail {
   total_amount: number;
   deposit_amount: number;
   engineer_assigned?: boolean;
+  assigned_engineer?: {
+    id: number;
+    name: string;
+    phone?: string | null;
+    average_rating?: number;
+  };
   job?: {
     id: number;
     status: string;

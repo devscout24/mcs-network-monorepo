@@ -13,7 +13,7 @@ export * from "./job-action-card";
 export * from "./job-row-card";
 export * from "./my-jobs-view";
 export * from "./job-detail-card";
-export * from "./schedule-week-grid";
+export * from "./schedule-month-grid";
 export * from "./working-hours-card";
 export * from "./edit-working-hours-modal";
 export * from "./schedule-view";

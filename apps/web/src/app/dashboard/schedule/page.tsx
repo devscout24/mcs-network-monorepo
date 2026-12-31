@@ -8,7 +8,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { ScheduleView } from "@/components/dashboard/schedule-view";
+import { ScheduleView, mergeScheduleDays } from "@/components/dashboard/schedule-view";
 import {
   MOCK_ENGINEER_PROFILE,
   MOCK_SCHEDULE_DAYS,
@@ -34,7 +34,10 @@ export default function SchedulePage() {
 
   const fetchSchedule = useCallback(async () => {
     try {
-      const data = await engineerDashboardService.getSchedule({ days: 84 });
+      // Load from the 1st of this month; 120 days still covers the 12 weeks engineers can plan ahead
+      const now = new Date();
+      const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+      const data = await engineerDashboardService.getSchedule({ start_date: monthStart, days: 120 });
       if (data) {
         if (data.days && Array.isArray(data.days)) {
           setDays(data.days);
@@ -76,11 +79,11 @@ export default function SchedulePage() {
         <ScheduleView
           days={days}
           workingHours={workingHours}
-          isAvailableThisWeek={isAvailable}
+          isAvailable={isAvailable}
           initialModalOpen={isModalOpen}
           onSaveHours={async (newHours) => {
             const res = await engineerDashboardService.updateSchedule(newHours);
-            if (res?.days) setDays(res.days);
+            if (res?.days) setDays((prev) => mergeScheduleDays(prev, res.days));
             if (res?.workingHours) setWorkingHours(res.workingHours);
           }}
         />

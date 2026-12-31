@@ -81,6 +81,8 @@
         </div>
     </div>
 
+    @include('admin.partials.engineer-unavailable-notice', ['job' => $job])
+
     <!-- Quick Financial & Operational KPI Bar -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="glass-panel rounded-2xl p-4">

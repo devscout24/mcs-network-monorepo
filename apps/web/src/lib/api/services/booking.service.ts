@@ -111,6 +111,8 @@ export const bookingService = {
           postcode: res.data.postcode || cleanPostcode,
           message: res.data.message || res.message,
           engineers_count: res.data.engineers_count,
+          is_nearby_fallback: res.data.is_nearby_fallback ?? false,
+          unavailable_dates: res.data.unavailable_dates ?? [],
           dates: backendDates,
           time_slots: backendTimeSlots,
         };
@@ -172,10 +174,16 @@ export const bookingService = {
     message?: string;
     errors?: Record<string, string[]>;
   }> {
+    const isIsoDate = /^\d{4}-\d{2}-\d{2}$/.test(formData.selectedDateId);
+
     try {
       const res = await apiClient<BookingCreationResult>("/bookings", {
         method: "POST",
-        body: formData,
+        body: {
+          ...formData,
+          // Exact ISO date including the year, so the server never has to interpret display text
+          ...(isIsoDate ? { preferred_date: formData.selectedDateId } : {}),
+        },
       });
 
       if (res && res.data) {

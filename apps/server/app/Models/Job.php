@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,8 @@ class Job extends Model
         'is_referral',
         'is_flyer_booking',
         'referred_engineer_id',
+        'referred_unavailable_reason',
+        'auto_reassigned_at',
         'accepted_at',
         'started_at',
         'completed_at',
@@ -37,6 +40,7 @@ class Job extends Model
         return [
             'is_referral' => 'boolean',
             'is_flyer_booking' => 'boolean',
+            'auto_reassigned_at' => 'datetime',
             'accepted_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
@@ -148,6 +152,22 @@ class Job extends Model
         return $this->hasOne(RepairProof::class, 'job_id');
     }
 
+    /**
+     * Jobs whose requested (QR / direct link) engineer was unavailable when the booking was paid.
+     *
+     * @param  Builder<Job>  $query
+     * @return Builder<Job>
+     */
+    public function scopeRequestedEngineerUnavailable(Builder $query): Builder
+    {
+        return $query->whereNotNull('referred_unavailable_reason');
+    }
+
+    public function requestedEngineerWasUnavailable(): bool
+    {
+        return ! empty($this->referred_unavailable_reason);
+    }
+
     public function isRepair(): bool
     {
         if ($this->repairQuotes()->exists()) {
@@ -155,7 +175,7 @@ class Job extends Model
         }
 
         $booking = $this->booking;
-        if ($booking && $booking->items()->whereHas('service', fn($q) => $q->where('slug', 'repairs'))->exists()) {
+        if ($booking && $booking->items()->whereHas('service', fn ($q) => $q->where('slug', 'repairs'))->exists()) {
             return true;
         }
 

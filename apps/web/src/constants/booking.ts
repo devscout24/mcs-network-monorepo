@@ -78,6 +78,7 @@ export function generateUpcomingBookingDates(): BookingDateOption[] {
       weekday: "short",
       day: "numeric",
       month: "short",
+      year: "numeric",
     });
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, "0");

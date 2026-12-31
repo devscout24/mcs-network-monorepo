@@ -28,6 +28,7 @@ export interface StepReviewProps {
   customer: BookingCustomer;
   isLoggedIn?: boolean;
   assignedEngineer?: BookingAssignedEngineer | null;
+  nearbyFallbackMessage?: string | null;
   onUpdateCustomer?: (fields: Partial<BookingCustomer>) => void;
   onConfirmBooking: () => void;
   onJumpToStep: (stepNumber: number) => void;
@@ -49,6 +50,7 @@ export function StepReview({
   customer,
   isLoggedIn: _isLoggedIn = true,
   assignedEngineer,
+  nearbyFallbackMessage,
   onConfirmBooking,
   onJumpToStep,
   onBack,
@@ -94,13 +96,16 @@ export function StepReview({
                     ASSIGNED ENGINEER
                   </p>
                   <p className="text-sm font-semibold text-foreground mt-1">
-                    {assignedEngineer.name}
-                    {assignedEngineer.badgeText && (
+                    {nearbyFallbackMessage ? "Nearest available MCS engineer" : assignedEngineer.name}
+                    {!nearbyFallbackMessage && assignedEngineer.badgeText && (
                       <span className="font-normal text-muted-foreground">
                         {" "}· {assignedEngineer.badgeText}
                       </span>
                     )}
                   </p>
+                  {nearbyFallbackMessage && (
+                    <p className="text-xs text-muted-foreground mt-1">{nearbyFallbackMessage}</p>
+                  )}
                 </div>
               </div>
               <Separator />

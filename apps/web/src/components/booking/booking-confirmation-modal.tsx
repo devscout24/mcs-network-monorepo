@@ -67,7 +67,7 @@ export function BookingConfirmationModal({
               <div>
                 <p className="font-bold text-foreground">Assigned Engineer</p>
                 <p className="text-muted-foreground text-xs">
-                  {formData.assignedEngineer.name} · Priority match via QR link
+                  {formData.assignedEngineer.name} · {formData.assignedEngineer.badgeText ?? "Priority match via QR link"}
                 </p>
               </div>
             </div>

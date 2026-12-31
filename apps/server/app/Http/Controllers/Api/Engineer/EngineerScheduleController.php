@@ -46,7 +46,7 @@ class EngineerScheduleController extends Controller
                 'day' => $dayNames[$dayIndex],
                 'start' => $sch ? substr($sch->start_time, 0, 5) : '08:00',
                 'end' => $sch ? substr($sch->end_time, 0, 5) : '18:00',
-                'isUnavailable' => $sch ? !$sch->is_available : false,
+                'isUnavailable' => $sch ? ! $sch->is_available : true, // No saved hours = not bookable, same as AvailabilityService
             ];
         }
 
@@ -85,6 +85,7 @@ class EngineerScheduleController extends Controller
             if ($j->repairAppointment?->scheduled_date) {
                 return Carbon::parse($j->repairAppointment->scheduled_date)->format('Y-m-d');
             }
+
             return $j->booking?->preferred_date ? Carbon::parse($j->booking->preferred_date)->format('Y-m-d') : '';
         });
 
@@ -102,8 +103,8 @@ class EngineerScheduleController extends Controller
             $override = $overridesByDate->get($dateKey);
 
             $isUnavailable = $override
-                ? !$override->is_available
-                : ($sch ? !$sch->is_available : false);
+                ? ! $override->is_available
+                : ($sch ? ! $sch->is_available : true);
             $startTime = $override
                 ? substr($override->start_time, 0, 5)
                 : ($sch ? substr($sch->start_time, 0, 5) : '08:00');
@@ -119,7 +120,7 @@ class EngineerScheduleController extends Controller
                 ) : substr($b->preferred_time_slot ?? '09:00', 0, 5);
 
                 $title = $isRepair
-                    ? 'Repairs — ' . ($b?->vehicle ? "{$b->vehicle->make} {$b->vehicle->model}" : 'Vehicle')
+                    ? 'Repairs — '.($b?->vehicle ? "{$b->vehicle->make} {$b->vehicle->model}" : 'Vehicle')
                     : ($b?->items->first()?->service->name ?? 'Inspection Service');
 
                 return [
@@ -136,7 +137,7 @@ class EngineerScheduleController extends Controller
             })->values()->all();
 
             $days[] = [
-                'id' => 'day-' . $dateKey,
+                'id' => 'day-'.$dateKey,
                 'date' => $dateKey,
                 'dayOfWeek' => $date->format('D'),
                 'dayNumber' => (int) $date->format('j'),
@@ -190,14 +191,14 @@ class EngineerScheduleController extends Controller
             if ($day !== null) {
                 $isAvail = isset($item['is_available'])
                     ? (bool) $item['is_available']
-                    : (isset($item['isUnavailable']) ? !$item['isUnavailable'] : true);
+                    : (isset($item['isUnavailable']) ? ! $item['isUnavailable'] : true);
 
                 $startTime = $item['start_time'] ?? $item['start'] ?? '08:00';
-                if (!is_string($startTime) || !preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $startTime)) {
+                if (! is_string($startTime) || ! preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $startTime)) {
                     $startTime = '08:00';
                 }
                 $endTime = $item['end_time'] ?? $item['end'] ?? '18:00';
-                if (!is_string($endTime) || !preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $endTime)) {
+                if (! is_string($endTime) || ! preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $endTime)) {
                     $endTime = '18:00';
                 }
 
