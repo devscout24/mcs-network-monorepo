@@ -7,7 +7,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { ScheduleWeekGrid } from "./schedule-week-grid";
+import { ScheduleMonthGrid } from "./schedule-month-grid";
 import { WorkingHoursCard } from "./working-hours-card";
 import { EditWorkingHoursModal } from "./edit-working-hours-modal";
 import type { DaySchedule, WorkingHoursDay } from "@/interface/dashboard";
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 export interface ScheduleViewProps {
   days?: readonly DaySchedule[];
   workingHours?: readonly WorkingHoursDay[];
-  isAvailableThisWeek?: boolean;
+  isAvailable?: boolean;
   initialModalOpen?: boolean;
   onSaveHours?: (newHours: WorkingHoursDay[]) => Promise<void> | void;
   className?: string;
@@ -34,10 +34,19 @@ function formatHourDisplay(timeStr?: string): string {
   return m === 0 ? `${h}${ampm}` : `${h}:${m.toString().padStart(2, "0")}${ampm}`;
 }
 
+/** Save responses start at the current week, so merge by date to keep the earlier days of the month. */
+export function mergeScheduleDays(
+  current: readonly DaySchedule[],
+  updated: readonly DaySchedule[]
+): DaySchedule[] {
+  const updatedByDate = new Map(updated.map((d) => [d.date, d]));
+  return current.map((d) => updatedByDate.get(d.date) ?? d);
+}
+
 export function ScheduleView({
   days = MOCK_SCHEDULE_DAYS,
   workingHours = MOCK_WORKING_HOURS,
-  isAvailableThisWeek = true,
+  isAvailable = true,
   initialModalOpen = false,
   onSaveHours,
   className,
@@ -80,7 +89,7 @@ export function ScheduleView({
         start_time: dayStart,
         end_time: dayEnd,
       });
-      if (res?.days) setScheduleDays([...res.days]);
+      if (res?.days) setScheduleDays((prev) => mergeScheduleDays(prev, res.days));
       toast.success(`Availability updated for ${editingDay.date}.`);
       setEditingDay(null);
     } catch {
@@ -95,7 +104,7 @@ export function ScheduleView({
     try {
       setIsSavingDay(true);
       const res = await engineerDashboardService.deleteDateSchedule(editingDay.date);
-      if (res?.days) setScheduleDays([...res.days]);
+      if (res?.days) setScheduleDays((prev) => mergeScheduleDays(prev, res.days));
       toast.success(`Reverted ${editingDay.date} to weekly default.`);
       setEditingDay(null);
     } catch {
@@ -144,13 +153,30 @@ export function ScheduleView({
     : "Sun: Off";
 
   return (
-    <div className={cn("space-y-0 animate-in fade-in duration-200", className)}>
-      {/* 7 Days Schedule Calendar Grid matching Figma 777:3680 */}
-      <ScheduleWeekGrid
-        days={scheduleDays}
-        isAvailableThisWeek={isAvailableThisWeek}
-        onEditDay={handleOpenEditDay}
-      />
+    <div className={cn("space-y-6 animate-in fade-in duration-200", className)}>
+      {/* Page heading & live availability */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-[28px] lg:text-[30px] font-extrabold tracking-tight text-[#111113]">
+            Schedule
+          </h1>
+          <p className="text-xs text-[#6b7280] mt-0.5">
+            Overview of your daily working hours and dispatched bookings
+          </p>
+        </div>
+
+        <span
+          className={cn(
+            "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold w-fit transition-colors",
+            isAvailable
+              ? "bg-[#e6f9ed] text-[#16a34a]"
+              : "bg-amber-50 text-amber-700 border border-amber-200"
+          )}
+        >
+          <span className={cn("w-2 h-2 rounded-full", isAvailable ? "bg-[#16a34a]" : "bg-amber-500")} />
+          {isAvailable ? "Available for jobs" : "Unavailable for jobs"}
+        </span>
+      </div>
 
       {/* Working Hours Summary Card matching Figma 777:3721 */}
       <WorkingHoursCard
@@ -160,6 +186,9 @@ export function ScheduleView({
         sundayHours={sundayHours}
         onEditWorkingHours={() => setIsModalOpen(true)}
       />
+
+      {/* Full month calendar */}
+      <ScheduleMonthGrid days={scheduleDays} onEditDay={handleOpenEditDay} />
 
       {/* Edit Working Hours Modal matching Figma 777:3731 */}
       <EditWorkingHoursModal

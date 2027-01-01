@@ -63,6 +63,8 @@ export function BookingWizard({
     availableDates,
     activeTimeSlots,
     qrEngineerSlug,
+    unavailableDates,
+    nearbyFallbackMessage,
     bookingReference,
     isSubmitting,
     isConfirmed,
@@ -168,12 +170,14 @@ export function BookingWizard({
         {currentStep === 3 && (
           <StepSchedule
             dates={availableDates}
+            unavailableDates={unavailableDates}
             timeSlots={activeTimeSlots}
             selectedDateId={formData.selectedDateId}
             selectedTimeSlotId={formData.selectedTimeSlotId}
             location={formData.location}
             selectedServices={selectedServices}
             assignedEngineerName={(formData.assignedEngineer ?? assignedEngineer)?.name}
+            nearbyFallbackMessage={nearbyFallbackMessage}
             onSelectDate={handleSelectDate}
             onSelectTimeSlot={(slotId) =>
               setFormData((prev) => ({ ...prev, selectedTimeSlotId: slotId }))
@@ -224,6 +228,7 @@ export function BookingWizard({
             customer={formData.customer}
             isLoggedIn={formData.isLoggedIn}
             assignedEngineer={formData.assignedEngineer ?? assignedEngineer}
+            nearbyFallbackMessage={nearbyFallbackMessage}
             onUpdateCustomer={handleUpdateCustomer}
             onConfirmBooking={handleConfirmBooking}
             onJumpToStep={goToStep}

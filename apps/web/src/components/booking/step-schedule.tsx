@@ -16,12 +16,16 @@ import { cn } from "@/lib/utils";
 
 export interface StepScheduleProps {
   dates: readonly BookingDateOption[];
+  /** Days the chosen engineer is off or fully booked; shown greyed out. */
+  unavailableDates?: readonly BookingDateOption[];
   timeSlots: readonly BookingTimeSlotOption[];
   selectedDateId: string;
   selectedTimeSlotId: string;
   location: BookingLocation;
   selectedServices: readonly BookingServiceOption[];
   assignedEngineerName?: string;
+  /** Explains that dates belong to a nearby engineer because the requested one is unavailable. */
+  nearbyFallbackMessage?: string | null;
   onSelectDate: (dateId: string) => void;
   onSelectTimeSlot: (slotId: string) => void;
   onContinue: () => void;
@@ -55,12 +59,14 @@ function extractMonth(d: BookingDateOption): string {
  */
 export function StepSchedule({
   dates,
+  unavailableDates = [],
   timeSlots,
   selectedDateId,
   selectedTimeSlotId,
   location,
   selectedServices,
   assignedEngineerName,
+  nearbyFallbackMessage,
   onSelectDate,
   onSelectTimeSlot,
   onContinue,
@@ -75,6 +81,9 @@ export function StepSchedule({
     timeSlots.length > 0
   );
   const selectedDateOption = dates.find((d) => d.id === selectedDateId);
+
+  const unavailableIds = new Set(unavailableDates.map((d) => d.id));
+  const calendarDates = [...dates, ...unavailableDates].sort((a, b) => a.id.localeCompare(b.id));
 
   const primaryService = selectedServices[0];
   const serviceSummary =
@@ -116,6 +125,15 @@ export function StepSchedule({
           </button>
         </div>
 
+        {nearbyFallbackMessage && (
+          <p
+            role="status"
+            className="mt-6 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-3 rounded-lg border border-amber-200 dark:border-amber-900"
+          >
+            {nearbyFallbackMessage}
+          </p>
+        )}
+
         {/* Date Selection */}
         <div className="mt-8">
           <div className="flex items-center justify-between mb-3">
@@ -144,9 +162,26 @@ export function StepSchedule({
             </div>
           ) : (
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-              {dates.map((d) => {
+              {calendarDates.map((d) => {
                 const isSelected = d.id === selectedDateId;
                 const monthLabel = extractMonth(d);
+
+                if (unavailableIds.has(d.id)) {
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      disabled
+                      aria-label={`${d.dayOfWeek} ${d.dayNumber} ${monthLabel} unavailable`}
+                      className="flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-xl border border-dashed border-border bg-slate-100 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                    >
+                      <span className="text-[10px] font-semibold uppercase tracking-wider">{d.dayOfWeek}</span>
+                      <span className="text-lg sm:text-xl font-bold mt-0.5 leading-tight line-through">{d.dayNumber}</span>
+                      <span className="text-[10px] font-medium tracking-tight mt-0.5">{monthLabel}</span>
+                      <span className="text-[9px] font-semibold tracking-tight mt-0.5">Unavailable</span>
+                    </button>
+                  );
+                }
 
                 return (
                   <button

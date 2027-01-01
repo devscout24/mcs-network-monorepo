@@ -119,6 +119,10 @@ export function useBookingWizardState({
     setAvailableTimeSlots(timeSlots);
   }, [timeSlots]);
 
+  // Set when the requested engineer has no free dates and nearby engineers' dates are shown instead
+  const [unavailableDates, setUnavailableDates] = useState<readonly BookingDateOption[]>([]);
+  const [nearbyFallbackMessage, setNearbyFallbackMessage] = useState<string | null>(null);
+
   const [bookingReference, setBookingReference] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isConfirmed, setIsConfirmed] = useState<boolean>(false);
@@ -226,7 +230,13 @@ export function useBookingWizardState({
             }
 
             // 4. Rehydrate assigned engineer if present
-            const rehydratedEngineer: BookingAssignedEngineer | null = res.data.job?.engineer
+            const rehydratedEngineer: BookingAssignedEngineer | null = res.data.assigned_engineer
+              ? {
+                  id: String(res.data.assigned_engineer.id),
+                  name: res.data.assigned_engineer.name,
+                  badgeText: "Assigned Certified Engineer",
+                }
+              : res.data.job?.engineer
               ? {
                   id: String(res.data.job.engineer.id),
                   name: res.data.job.engineer.name,
@@ -349,6 +359,13 @@ export function useBookingWizardState({
   );
 
   const handleCoverageResult = useCallback((result: CoverageCheckResult) => {
+    setUnavailableDates(result.covered ? (result.unavailable_dates ?? []) : []);
+    setNearbyFallbackMessage(
+      result.covered && result.is_nearby_fallback
+        ? (result.message ?? "These dates are with another certified MCS engineer near you.")
+        : null
+    );
+
     if (!result.covered) {
       setAvailableDates([]);
       setAvailableTimeSlots([]);
@@ -531,6 +548,8 @@ export function useBookingWizardState({
     availableTimeSlots,
     activeTimeSlots,
     qrEngineerSlug,
+    unavailableDates,
+    nearbyFallbackMessage,
     bookingReference,
     isSubmitting,
     isConfirmed,

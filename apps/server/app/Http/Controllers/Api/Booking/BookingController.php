@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\BookingItem;
 use App\Models\Engineer;
 use App\Models\Job;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Vehicle;
 use App\Services\AvailabilityService;
@@ -51,9 +52,9 @@ class BookingController extends Controller
         $depositAmount = $totalAmount; // Pre-auth hold covers full booking amount
 
         // 2. For QR / direct engineer bookings, strictly validate postcode coverage & live diary availability
-        $refSlug = !empty($validated['engineer_slug'])
+        $refSlug = ! empty($validated['engineer_slug'])
             ? trim((string) $validated['engineer_slug'])
-            : (!empty($validated['referral_code']) ? trim((string) $validated['referral_code']) : null);
+            : (! empty($validated['referral_code']) ? trim((string) $validated['referral_code']) : null);
 
         $referredEngineer = null;
         if ($refSlug) {
@@ -71,20 +72,30 @@ class BookingController extends Controller
                     $coords
                 );
 
-                if (!$coverage['covered']) {
+                if (! $coverage['covered']) {
                     return $this->errorResponse(
-                        "{$engName} does not cover postcode " . strtoupper(trim($validated['customer_postcode'])) . '.',
+                        "{$engName} does not cover postcode ".strtoupper(trim($validated['customer_postcode'])).'.',
                         422
                     );
                 }
 
-                if (!$this->availabilityService->isEngineerAvailableOnDateSlot(
-                    $referredEngineer,
+                // If the chosen engineer is not free, accept the booking only when a nearby engineer can take it.
+                // EngineerMatchingService then assigns that engineer once payment is authorised.
+                $isReferredEngineerFree = $referredEngineer->user?->is_active
+                    && $this->availabilityService->isEngineerAvailableOnDateSlot(
+                        $referredEngineer,
+                        $validated['preferred_date'],
+                        $validated['preferred_time_slot']
+                    );
+
+                if (! $isReferredEngineerFree && ! $this->availabilityService->findNearestFreeEngineer(
+                    $validated['customer_postcode'],
                     $validated['preferred_date'],
-                    $validated['preferred_time_slot']
+                    $validated['preferred_time_slot'],
+                    $referredEngineer->id
                 )) {
                     return $this->errorResponse(
-                        "The selected date and time slot are not available in {$engName}'s diary. Please choose another available slot.",
+                        "The selected date and time slot are not available in {$engName}'s diary, and no nearby engineer is free then. Please choose another available slot.",
                         422
                     );
                 }
@@ -93,14 +104,14 @@ class BookingController extends Controller
 
         return DB::transaction(function () use ($validated, $services, $totalAmount, $depositAmount, $referredEngineer) {
             // Generate unique reference e.g. MCS-2026-9812
-            $reference = 'MCS-' . date('Y') . '-' . strtoupper(Str::random(5));
+            $reference = 'MCS-'.date('Y').'-'.strtoupper(Str::random(5));
 
             $notes = $validated['notes'] ?? null;
             $referredEngineerId = $referredEngineer?->id;
-            $isFlyerBooking = !empty($validated['is_flyer_booking']);
+            $isFlyerBooking = ! empty($validated['is_flyer_booking']);
 
             if ($referredEngineerId) {
-                $refTag = "[REF:eng={$referredEngineerId}:flyer=" . ($isFlyerBooking ? '1' : '0') . "]";
+                $refTag = "[REF:eng={$referredEngineerId}:flyer=".($isFlyerBooking ? '1' : '0').']';
                 $notes = $notes ? "{$refTag}\n{$notes}" : $refTag;
             }
 
@@ -170,7 +181,7 @@ class BookingController extends Controller
     {
         $booking = Booking::where('reference', $request->booking_reference)->first();
 
-        if (!$booking) {
+        if (! $booking) {
             return $this->errorResponse('Booking not found.', 404);
         }
 
@@ -182,7 +193,7 @@ class BookingController extends Controller
         }
 
         // Verify with Stripe that pre-authorization hold is active
-        if (!$this->stripeService->verifyAuthorization($booking)) {
+        if (! $this->stripeService->verifyAuthorization($booking)) {
             return $this->errorResponse(
                 'Payment pre-authorization hold could not be verified. Please complete payment authentication to confirm your booking.',
                 402
@@ -196,19 +207,19 @@ class BookingController extends Controller
 
         // Update Payment ledger
         if ($booking->stripe_payment_intent_id) {
-            \App\Models\Payment::where('stripe_payment_intent_id', $booking->stripe_payment_intent_id)
+            Payment::where('stripe_payment_intent_id', $booking->stripe_payment_intent_id)
                 ->update(['status' => 'authorized']);
         }
 
         $booking->load(['items.service', 'vehicle', 'job.engineer.user']);
 
         // Send booking confirmation email to customer via configured mailer (idempotent)
-        if (!empty($booking->customer_email) && is_null($booking->confirmation_email_sent_at)) {
+        if (! empty($booking->customer_email) && is_null($booking->confirmation_email_sent_at)) {
             try {
                 Mail::to($booking->customer_email)->send(new BookingConfirmedMail($booking));
                 $booking->update(['confirmation_email_sent_at' => now()]);
             } catch (\Throwable $e) {
-                Log::warning("Failed to send booking confirmation email to {$booking->customer_email}: " . $e->getMessage());
+                Log::warning("Failed to send booking confirmation email to {$booking->customer_email}: ".$e->getMessage());
             }
         }
 
@@ -233,7 +244,7 @@ class BookingController extends Controller
         $sessionId = $request->input('session_id');
         $reference = $request->input('booking_reference') ?? $request->input('ref');
 
-        if (!$sessionId && !$reference) {
+        if (! $sessionId && ! $reference) {
             return $this->errorResponse('Session ID or booking reference required.', 422);
         }
 
@@ -243,26 +254,26 @@ class BookingController extends Controller
         }
 
         $result = $this->stripeService->verifyCheckoutSession($sessionId, $booking);
-        if (!$result || empty($result['booking'])) {
+        if (! $result || empty($result['booking'])) {
             return $this->errorResponse('Unable to verify Stripe checkout session.', 400);
         }
 
         $booking = $result['booking'];
 
         // Automatically match and assign an engineer ONLY if this booking originated from an engineer QR flyer or dedicated booking link
-        $isReferralOrFlyer = !empty($booking->notes) && preg_match('/\[REF:eng=(\d+):flyer=([01])\]/', $booking->notes);
+        $isReferralOrFlyer = ! empty($booking->notes) && preg_match('/\[REF:eng=(\d+):flyer=([01])\]/', $booking->notes);
         if ($isReferralOrFlyer && $booking->status !== 'assigned') {
             try {
                 $this->matchingService->matchAndAssignEngineer($booking);
                 $booking->refresh();
             } catch (\Throwable $e) {
-                Log::warning("Engineer referral assignment failed for {$booking->reference}: " . $e->getMessage());
+                Log::warning("Engineer referral assignment failed for {$booking->reference}: ".$e->getMessage());
             }
         } else {
             // For standard organic bookings, ensure an unassigned Job record exists for the Super Admin dispatch queue
-            $existingJob = \App\Models\Job::where('booking_id', $booking->id)->first();
-            if (!$existingJob) {
-                \App\Models\Job::create([
+            $existingJob = Job::where('booking_id', $booking->id)->first();
+            if (! $existingJob) {
+                Job::create([
                     'booking_id' => $booking->id,
                     'engineer_id' => null,
                     'status' => 'new',
@@ -275,12 +286,12 @@ class BookingController extends Controller
         $booking->load(['items.service', 'vehicle', 'job.engineer.user']);
 
         // Send booking confirmation email if not already sent (idempotent)
-        if (!empty($booking->customer_email) && is_null($booking->confirmation_email_sent_at)) {
+        if (! empty($booking->customer_email) && is_null($booking->confirmation_email_sent_at)) {
             try {
                 Mail::to($booking->customer_email)->send(new BookingConfirmedMail($booking));
                 $booking->update(['confirmation_email_sent_at' => now()]);
             } catch (\Throwable $e) {
-                Log::warning("Failed to send booking confirmation email to {$booking->customer_email}: " . $e->getMessage());
+                Log::warning("Failed to send booking confirmation email to {$booking->customer_email}: ".$e->getMessage());
             }
         }
 
@@ -303,17 +314,17 @@ class BookingController extends Controller
     public function show(string $reference): JsonResponse
     {
         $booking = Booking::where(function ($q) use ($reference) {
-                if (is_numeric($reference)) {
-                    $q->where('id', (int) $reference);
-                } else {
-                    $q->where('reference', $reference);
-                }
-            })
+            if (is_numeric($reference)) {
+                $q->where('id', (int) $reference);
+            } else {
+                $q->where('reference', $reference);
+            }
+        })
             ->with(['items.service', 'vehicle', 'job.engineer.user'])
             ->first();
 
-        if (!$booking) {
-            return $this->errorResponse('Booking not found with reference: ' . $reference, 404);
+        if (! $booking) {
+            return $this->errorResponse('Booking not found with reference: '.$reference, 404);
         }
 
         return $this->successResponse(

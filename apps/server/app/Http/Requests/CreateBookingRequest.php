@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Service;
+use App\Models\SiteSetting;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateBookingRequest extends FormRequest
@@ -23,18 +25,18 @@ class CreateBookingRequest extends FormRequest
                 if (is_numeric($idOrSlug)) {
                     $resolvedIds[] = (int) $idOrSlug;
                 } else {
-                    $svc = \App\Models\Service::where('slug', $idOrSlug)->first();
-                    if (!$svc && $idOrSlug === 'habitation-checks') {
-                        $vehType = strtolower((string)$this->input('vehicle.vehicle_type', $this->input('vehicle_type', 'motorhome')));
+                    $svc = Service::where('slug', $idOrSlug)->first();
+                    if (! $svc && $idOrSlug === 'habitation-checks') {
+                        $vehType = strtolower((string) $this->input('vehicle.vehicle_type', $this->input('vehicle_type', 'motorhome')));
                         $targetSlug = $vehType === 'caravan' ? 'caravan-servicing' : 'motorhome-habitation-check';
-                        $svc = \App\Models\Service::where('slug', $targetSlug)->first();
+                        $svc = Service::where('slug', $targetSlug)->first();
                     }
                     if ($svc) {
                         $resolvedIds[] = $svc->id;
                     }
                 }
             }
-            if (!empty($resolvedIds)) {
+            if (! empty($resolvedIds)) {
                 $merge['service_ids'] = $resolvedIds;
             }
         }
@@ -60,7 +62,7 @@ class CreateBookingRequest extends FormRequest
             $veh = $this->input('vehicle');
             $merge['registration_number'] = $veh['registration'] ?? $veh['registration_number'] ?? $this->input('registration_number');
             $makeModel = $veh['makeModel'] ?? $veh['make_model'] ?? null;
-            if ($makeModel && !$this->has('make')) {
+            if ($makeModel && ! $this->has('make')) {
                 $parts = explode(' ', trim($makeModel), 2);
                 $merge['make'] = $parts[0];
                 $merge['model'] = $parts[1] ?? '';
@@ -69,11 +71,11 @@ class CreateBookingRequest extends FormRequest
         }
 
         // Date & Slot
-        if (!$this->has('preferred_date')) {
+        if (! $this->has('preferred_date')) {
             $rawDate = $this->input('selectedDate', $this->input('date', $this->input('selectedDateId')));
             if ($rawDate) {
                 if (is_array($rawDate)) {
-                    $rawDate = $rawDate['fullDateString'] ?? $rawDate['date'] ?? $rawDate['id'] ?? null;
+                    $rawDate = $this->resolveSelectedDate($rawDate);
                 }
                 if ($rawDate) {
                     $timestamp = strtotime((string) $rawDate);
@@ -87,7 +89,7 @@ class CreateBookingRequest extends FormRequest
                 }
             }
         }
-        if (!$this->has('preferred_time_slot')) {
+        if (! $this->has('preferred_time_slot')) {
             $rawSlot = $this->input('selectedTimeSlot', $this->input('timeSlot', $this->input('selectedTimeSlotId')));
             if (is_array($rawSlot)) {
                 $rawSlot = $rawSlot['title'] ?? $rawSlot['timeRange'] ?? $rawSlot['id'] ?? null;
@@ -98,12 +100,12 @@ class CreateBookingRequest extends FormRequest
                     'afternoon' => 'Afternoon (12:00 - 16:00)',
                     'evening' => 'Evening (16:00 - 19:00)',
                 ];
-                $merge['preferred_time_slot'] = $slotMap[strtolower((string)$rawSlot)] ?? (string)$rawSlot;
+                $merge['preferred_time_slot'] = $slotMap[strtolower((string) $rawSlot)] ?? (string) $rawSlot;
             }
         }
 
         // Assigned engineer from booking flow (e.g. /book/tom-mitchell)
-        if (!$this->has('engineer_slug')) {
+        if (! $this->has('engineer_slug')) {
             if ($this->has('assignedEngineer.slug')) {
                 $merge['engineer_slug'] = $this->input('assignedEngineer.slug');
             } elseif ($this->has('assignedEngineer') && is_array($this->input('assignedEngineer'))) {
@@ -112,24 +114,50 @@ class CreateBookingRequest extends FormRequest
         }
 
         // Default vehicle type if omitted
-        if (!$this->has('vehicle_type') && empty($merge['vehicle_type'])) {
+        if (! $this->has('vehicle_type') && empty($merge['vehicle_type'])) {
             $merge['vehicle_type'] = 'motorhome';
         }
 
         // QR flyer flag
-        if ($this->has('isQrBooking') && !$this->has('is_flyer_booking')) {
+        if ($this->has('isQrBooking') && ! $this->has('is_flyer_booking')) {
             $merge['is_flyer_booking'] = $this->boolean('isQrBooking');
         }
 
-        if (!empty($merge)) {
+        if (! empty($merge)) {
             $this->merge($merge);
         }
     }
 
+    /**
+     * Pick the exact calendar date from a frontend date option.
+     * Display text such as "Wed 6 Jan" has no year, so PHP would assume the current one and turn a
+     * January appointment booked in December into a past date. It is only used when it includes a year.
+     *
+     * @param  array<string, mixed>  $dateOption
+     */
+    private function resolveSelectedDate(array $dateOption): ?string
+    {
+        foreach (['id', 'date'] as $key) {
+            $value = $dateOption[$key] ?? null;
+            if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}/', $value)) {
+                return $value;
+            }
+        }
+
+        $displayText = $dateOption['fullDateString'] ?? null;
+        if (is_string($displayText) && preg_match('/\b\d{4}\b/', $displayText)) {
+            return $displayText;
+        }
+
+        $fallback = $this->input('selectedDateId') ?? $dateOption['id'] ?? null;
+
+        return is_string($fallback) ? $fallback : null;
+    }
+
     public function rules(): array
     {
-        $minDays = max(0, (int) \App\Models\SiteSetting::get('booking_min_days_notice', 2));
-        $maxDays = min(365, max($minDays, (int) \App\Models\SiteSetting::get('booking_max_days_advance', 30)));
+        $minDays = max(0, (int) SiteSetting::get('booking_min_days_notice', 2));
+        $maxDays = min(365, max($minDays, (int) SiteSetting::get('booking_max_days_advance', 30)));
 
         $minDateStr = $minDays === 0 ? 'today' : now()->addDays($minDays)->format('Y-m-d');
         $maxDateStr = now()->addDays($maxDays)->format('Y-m-d');
@@ -151,8 +179,8 @@ class CreateBookingRequest extends FormRequest
             'preferred_date' => [
                 'required',
                 'date',
-                'after_or_equal:' . $minDateStr,
-                'before_or_equal:' . $maxDateStr,
+                'after_or_equal:'.$minDateStr,
+                'before_or_equal:'.$maxDateStr,
             ],
             'preferred_time_slot' => ['required', 'string', 'max:50'],
 
@@ -177,9 +205,9 @@ class CreateBookingRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $serviceIds = $this->input('service_ids', []);
-            if (!empty($serviceIds) && is_array($serviceIds)) {
-                $services = \App\Models\Service::whereIn('id', $serviceIds)->pluck('slug')->toArray();
-                $vehType = strtolower((string)$this->input('vehicle_type', ''));
+            if (! empty($serviceIds) && is_array($serviceIds)) {
+                $services = Service::whereIn('id', $serviceIds)->pluck('slug')->toArray();
+                $vehType = strtolower((string) $this->input('vehicle_type', ''));
 
                 if (array_intersect(['caravan-servicing', 'twin-axle-caravan-servicing'], $services) && $vehType !== 'caravan') {
                     $validator->errors()->add(

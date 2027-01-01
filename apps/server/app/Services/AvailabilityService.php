@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Engineer;
 use App\Models\Job;
 use App\Models\SiteSetting;
+use App\Support\Company;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -46,12 +47,12 @@ class AvailabilityService
      */
     protected array $ukPostcodeCoords = [
         'LS' => ['lat' => 53.7997, 'lng' => -1.5491], // Leeds
-        'M'  => ['lat' => 53.4808, 'lng' => -2.2426], // Manchester
-        'B'  => ['lat' => 52.4862, 'lng' => -1.8904], // Birmingham
+        'M' => ['lat' => 53.4808, 'lng' => -2.2426], // Manchester
+        'B' => ['lat' => 52.4862, 'lng' => -1.8904], // Birmingham
         'HG' => ['lat' => 53.9921, 'lng' => -1.5372], // Harrogate
         'BD' => ['lat' => 53.7957, 'lng' => -1.7594], // Bradford
         'WF' => ['lat' => 53.6829, 'lng' => -1.4969], // Wakefield
-        'S'  => ['lat' => 53.3811, 'lng' => -1.4701], // Sheffield
+        'S' => ['lat' => 53.3811, 'lng' => -1.4701], // Sheffield
         'YO' => ['lat' => 53.9599, 'lng' => -1.0873], // York
         'NE' => ['lat' => 54.9783, 'lng' => -1.6178], // Newcastle
         'DH' => ['lat' => 54.7761, 'lng' => -1.5733], // Durham
@@ -61,7 +62,7 @@ class AvailabilityService
         'HD' => ['lat' => 53.6458, 'lng' => -1.7850], // Huddersfield
         'HX' => ['lat' => 53.7258, 'lng' => -1.8637], // Halifax
         'EH' => ['lat' => 55.9533, 'lng' => -3.1883], // Edinburgh
-        'G'  => ['lat' => 55.8642, 'lng' => -4.2518], // Glasgow
+        'G' => ['lat' => 55.8642, 'lng' => -4.2518], // Glasgow
         'ML' => ['lat' => 55.7770, 'lng' => -3.9912], // Motherwell
         'PA' => ['lat' => 55.8456, 'lng' => -4.4239], // Paisley
         'KA' => ['lat' => 55.6111, 'lng' => -4.4958], // Kilmarnock
@@ -97,7 +98,7 @@ class AvailabilityService
         // 1. Try live postcodes.io API (free, no key/credits required) and cache for 30 days
         try {
             $cached = Cache::remember("postcode_geo_{$clean}", now()->addDays(30), function () use ($clean) {
-                $response = Http::timeout(4)->get("https://api.postcodes.io/postcodes/" . urlencode($clean));
+                $response = Http::timeout(4)->get('https://api.postcodes.io/postcodes/'.urlencode($clean));
                 if ($response->successful()) {
                     $result = $response->json('result');
                     if (is_array($result) && isset($result['latitude'], $result['longitude'])) {
@@ -107,6 +108,7 @@ class AvailabilityService
                         ];
                     }
                 }
+
                 return null;
             });
 
@@ -248,6 +250,7 @@ class AvailabilityService
             if ($hour < 16) {
                 return 'afternoon';
             }
+
             return 'evening';
         }
 
@@ -265,6 +268,7 @@ class AvailabilityService
         if (preg_match('/^(\d{1,2}):(\d{2})/', trim($time), $m)) {
             return ((int) $m[1] * 60) + (int) $m[2];
         }
+
         return $defaultMinutes;
     }
 
@@ -289,10 +293,10 @@ class AvailabilityService
             ->where(function ($query) use ($startStr, $endStr) {
                 $query->whereHas('booking', function ($q) use ($startStr, $endStr) {
                     $q->whereNotIn('status', ['cancelled'])
-                      ->whereBetween('preferred_date', [$startStr, $endStr]);
+                        ->whereBetween('preferred_date', [$startStr, $endStr]);
                 })->orWhereHas('repairAppointment', function ($q) use ($startStr, $endStr) {
                     $q->whereNotIn('status', ['cancelled'])
-                      ->whereBetween('scheduled_date', [$startStr, $endStr]);
+                        ->whereBetween('scheduled_date', [$startStr, $endStr]);
                 });
             })
             ->with(['booking', 'repairAppointment'])
@@ -303,13 +307,13 @@ class AvailabilityService
         foreach ($jobs as $job) {
             $engId = (int) $job->engineer_id;
 
-            if ($job->booking && !in_array($job->booking->status, ['cancelled'], true) && $job->booking->preferred_date) {
+            if ($job->booking && ! in_array($job->booking->status, ['cancelled'], true) && $job->booking->preferred_date) {
                 $dateKey = Carbon::parse($job->booking->preferred_date)->format('Y-m-d');
                 $slotId = $this->normalizeSlotId($job->booking->preferred_time_slot) ?? 'morning';
                 $booked[$engId][$dateKey][] = $slotId;
             }
 
-            if ($job->repairAppointment && !in_array($job->repairAppointment->status, ['cancelled'], true) && $job->repairAppointment->scheduled_date) {
+            if ($job->repairAppointment && ! in_array($job->repairAppointment->status, ['cancelled'], true) && $job->repairAppointment->scheduled_date) {
                 $dateKey = Carbon::parse($job->repairAppointment->scheduled_date)->format('Y-m-d');
                 $slotId = $this->normalizeSlotId($job->repairAppointment->time_slot) ?? 'morning';
                 $booked[$engId][$dateKey][] = $slotId;
@@ -344,14 +348,14 @@ class AvailabilityService
             ->first(fn ($o) => $o->date->format('Y-m-d') === $dateStr);
 
         if ($override) {
-            if (!$override->is_available) {
+            if (! $override->is_available) {
                 return [];
             }
             $startMin = $this->parseTimeToMinutes($override->start_time, 8 * 60);
             $endMin = $this->parseTimeToMinutes($override->end_time, 18 * 60);
         } else {
             $schedule = $engineer->schedules->firstWhere('day_of_week', $dayOfWeek);
-            if (!$schedule || !$schedule->is_available) {
+            if (! $schedule || ! $schedule->is_available) {
                 return [];
             }
             $startMin = $this->parseTimeToMinutes($schedule->start_time, 8 * 60);
@@ -383,7 +387,7 @@ class AvailabilityService
             $slotIds[] = $bestFallbackSlot;
         }
 
-        if (!empty($bookedSlotsForDay)) {
+        if (! empty($bookedSlotsForDay)) {
             $slotIds = array_values(array_diff($slotIds, $bookedSlotsForDay));
         }
 
@@ -398,7 +402,7 @@ class AvailabilityService
         string $dateStr,
         ?string $rawSlot = null
     ): bool {
-        if (!$engineer->is_available) {
+        if (! $engineer->is_available) {
             return false;
         }
 
@@ -438,7 +442,108 @@ class AvailabilityService
                 ];
             }
         }
+
         return $options;
+    }
+
+    /**
+     * Build the bookable calendar (dates + free slots) for a set of engineers across the booking window.
+     *
+     * @param  list<array{engineer: Engineer, distance_miles: float}>  $covering
+     * @return array{slots: list<array<string, mixed>>, dates: list<array<string, mixed>>, unavailable_dates: list<array<string, string>>, slot_ids: list<string>}
+     */
+    protected function buildDiaryCalendar(array $covering, Carbon $today, int $minDays, int $maxDays): array
+    {
+        $windowStart = $today->copy()->addDays($minDays);
+        $windowEnd = $today->copy()->addDays($maxDays);
+
+        // Batch-fetch already-booked jobs & repair appointments for all covering engineers
+        $engineerIds = array_map(fn ($item) => (int) $item['engineer']->id, $covering);
+        $bookedByEngineer = $this->getBookedSlotsByEngineer($engineerIds, $windowStart, $windowEnd);
+
+        $availableDays = [];
+        $bookingDates = [];
+        $unavailableDates = [];
+        $unionSlotIds = [];
+
+        for ($i = $minDays; $i <= $maxDays; $i++) {
+            $date = $today->copy()->addDays($i);
+            $dateStr = $date->format('Y-m-d');
+
+            $freeSlotIdsForDay = [];
+            foreach ($covering as $item) {
+                $eng = $item['engineer'];
+                $bookedForDay = $bookedByEngineer[$eng->id][$dateStr] ?? [];
+                $engSlots = $this->getEngineerAvailableSlotIdsForDate($eng, $date, $bookedForDay);
+                $freeSlotIdsForDay = array_merge($freeSlotIdsForDay, $engSlots);
+            }
+
+            $freeSlotIdsForDay = array_values(array_unique($freeSlotIdsForDay));
+
+            if (! empty($freeSlotIdsForDay)) {
+                $daySlotOptions = $this->formatSlotOptions($freeSlotIdsForDay);
+                $orderedIds = array_column($daySlotOptions, 'id');
+                $daySlotLabels = array_map(fn ($id) => self::SLOT_DEFINITIONS[$id]['label'], $orderedIds);
+                $unionSlotIds = array_merge($unionSlotIds, $orderedIds);
+
+                $availableDays[] = [
+                    'id' => $dateStr,
+                    'date' => $dateStr,
+                    'day_name' => $date->format('l'),
+                    'formatted_date' => $date->format('D, j M Y'),
+                    'dayOfWeek' => strtoupper($date->format('D')),
+                    'dayNumber' => $date->format('j'),
+                    'fullDateString' => $date->format('D j M Y'),
+                    'time_slots' => $daySlotLabels,
+                    'time_slot_options' => $daySlotOptions,
+                ];
+
+                $bookingDates[] = [
+                    'id' => $dateStr,
+                    'dayOfWeek' => strtoupper($date->format('D')),
+                    'dayNumber' => $date->format('j'),
+                    'fullDateString' => $date->format('D j M Y'),
+                    'time_slots' => $daySlotOptions,
+                    'timeSlots' => $daySlotOptions,
+                ];
+            } else {
+                $unavailableDates[] = [
+                    'id' => $dateStr,
+                    'dayOfWeek' => strtoupper($date->format('D')),
+                    'dayNumber' => $date->format('j'),
+                    'fullDateString' => $date->format('D j M Y'),
+                ];
+            }
+        }
+
+        return [
+            'slots' => $availableDays,
+            'dates' => $bookingDates,
+            'unavailable_dates' => $unavailableDates,
+            'slot_ids' => array_values(array_unique($unionSlotIds)),
+        ];
+    }
+
+    /**
+     * Find the nearest engineer who covers the postcode and is genuinely free on that date & slot.
+     * Ranked by lowest distance, then highest rating.
+     */
+    public function findNearestFreeEngineer(
+        string $postcode,
+        string $dateStr,
+        ?string $rawSlot = null,
+        ?int $excludeEngineerId = null
+    ): ?Engineer {
+        $free = array_filter(
+            $this->findCoveringEngineers($postcode),
+            fn (array $item) => $item['engineer']->id !== $excludeEngineerId
+                && $this->isEngineerAvailableOnDateSlot($item['engineer'], $dateStr, $rawSlot)
+        );
+
+        usort($free, fn (array $a, array $b) => [$a['distance_miles'], $b['engineer']->average_rating]
+            <=> [$b['distance_miles'], $a['engineer']->average_rating]);
+
+        return $free[0]['engineer'] ?? null;
     }
 
     /**
@@ -448,24 +553,26 @@ class AvailabilityService
     {
         $cleanPostcode = strtoupper(trim($postcode));
         $coords = $this->geocodePostcode($postcode);
-        $isQrScoped = !empty($engineerSlug);
+        $isQrScoped = ! empty($engineerSlug);
+        $requestedEngineer = null;
+        $isNearbyFallback = false;
 
         // 1. Direct QR code / engineer booking link: strictly scope to THAT engineer only
         if ($isQrScoped) {
             $slugClean = strtolower(trim($engineerSlug));
-            $qrEngineer = Engineer::whereRaw('LOWER(slug) = ?', [$slugClean])
-                ->orWhere('id', is_numeric($slugClean) ? (int) $slugClean : 0)
-                ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            $qrEngineer = Engineer::where(fn ($q) => $q
+                ->whereRaw('LOWER(slug) = ?', [$slugClean])
+                ->orWhere('id', is_numeric($slugClean) ? (int) $slugClean : 0))
                 ->with(['user', 'schedules', 'scheduleOverrides'])
                 ->first();
 
-            if (!$qrEngineer || !$qrEngineer->is_available) {
+            if (! $qrEngineer) {
                 return [
                     'covered' => false,
                     'is_nationwide_dispatch' => false,
                     'postcode' => $cleanPostcode,
                     'engineers_count' => 0,
-                    'message' => 'This engineer is currently unavailable for direct bookings. Please contact our support team at ' . \App\Support\Company::phone() . '.',
+                    'message' => 'This engineer is currently unavailable for direct bookings. Please contact our support team at '.Company::phone().'.',
                     'slots' => [],
                     'dates' => [],
                     'time_slots' => [],
@@ -473,7 +580,7 @@ class AvailabilityService
                 ];
             }
 
-            if ($coords === null && !$qrEngineer->hasExplicitPostcodeList()) {
+            if ($coords === null && ! $qrEngineer->hasExplicitPostcodeList()) {
                 return [
                     'covered' => false,
                     'is_nationwide_dispatch' => false,
@@ -488,14 +595,15 @@ class AvailabilityService
             }
 
             $coverageCheck = $this->engineerCoversPostcode($qrEngineer, $postcode, $coords);
-            if (!$coverageCheck['covered']) {
+            if (! $coverageCheck['covered']) {
                 $engName = $qrEngineer->user?->name ?? 'This engineer';
+
                 return [
                     'covered' => false,
                     'is_nationwide_dispatch' => false,
                     'postcode' => $cleanPostcode,
                     'engineers_count' => 0,
-                    'message' => "{$engName} does not cover {$cleanPostcode}. Please check your postcode or contact our support team at " . \App\Support\Company::phone() . '.',
+                    'message' => "{$engName} does not cover {$cleanPostcode}. Please check your postcode or contact our support team at ".Company::phone().'.',
                     'slots' => [],
                     'dates' => [],
                     'time_slots' => [],
@@ -503,10 +611,13 @@ class AvailabilityService
                 ];
             }
 
-            $covering = [[
+            $requestedEngineer = $qrEngineer;
+
+            // An engineer who is switched off has no bookable diary, so nearby engineers are offered further down
+            $covering = $qrEngineer->is_available && $qrEngineer->user?->is_active ? [[
                 'engineer' => $qrEngineer,
                 'distance_miles' => $coverageCheck['distance_miles'],
-            ]];
+            ]] : [];
         } else {
             // 2. Standard website booking: match all covering engineers (explicit postcode list or radius)
             $covering = $this->findCoveringEngineers($postcode);
@@ -537,13 +648,13 @@ class AvailabilityService
             FILTER_VALIDATE_BOOLEAN
         );
 
-        if (!$isQrScoped && ($isRemoteArea || !$allowNationwideFallback) && empty($covering)) {
+        if (! $isQrScoped && ($isRemoteArea || ! $allowNationwideFallback) && empty($covering)) {
             return [
                 'covered' => false,
                 'is_nationwide_dispatch' => false,
                 'postcode' => $cleanPostcode,
                 'engineers_count' => 0,
-                'message' => 'We currently do not have a certified mobile engineer directly serving ' . $cleanPostcode . '. Please contact our support team at ' . \App\Support\Company::phone() . ' to discuss custom dispatch options.',
+                'message' => 'We currently do not have a certified mobile engineer directly serving '.$cleanPostcode.'. Please contact our support team at '.Company::phone().' to discuss custom dispatch options.',
                 'slots' => [],
                 'dates' => [],
                 'time_slots' => [],
@@ -558,7 +669,7 @@ class AvailabilityService
         $windowStart = $today->copy()->addDays($minDays);
         $windowEnd = $today->copy()->addDays($maxDays);
 
-        if (!$isQrScoped && empty($covering)) {
+        if (! $isQrScoped && empty($covering)) {
             // Nationwide dispatch fallback (only when allow_nationwide_fallback = true and NOT a QR booking)
             $availableDays = [];
             $bookingDates = [];
@@ -581,7 +692,7 @@ class AvailabilityService
                     'formatted_date' => $date->format('D, j M Y'),
                     'dayOfWeek' => strtoupper($date->format('D')),
                     'dayNumber' => $date->format('j'),
-                    'fullDateString' => $date->format('D j M'),
+                    'fullDateString' => $date->format('D j M Y'),
                     'time_slots' => $daySlotLabels,
                     'time_slot_options' => $daySlotOptions,
                 ];
@@ -590,7 +701,7 @@ class AvailabilityService
                     'id' => $date->format('Y-m-d'),
                     'dayOfWeek' => strtoupper($date->format('D')),
                     'dayNumber' => $date->format('j'),
-                    'fullDateString' => $date->format('D j M'),
+                    'fullDateString' => $date->format('D j M Y'),
                     'time_slots' => $daySlotOptions,
                     'timeSlots' => $daySlotOptions,
                 ];
@@ -615,69 +726,43 @@ class AvailabilityService
             ];
         }
 
-        // Batch-fetch already-booked jobs & repair appointments for all covering engineers
-        $engineerIds = array_map(fn ($item) => (int) $item['engineer']->id, $covering);
-        $bookedByEngineer = $this->getBookedSlotsByEngineer($engineerIds, $windowStart, $windowEnd);
+        $calendar = $this->buildDiaryCalendar($covering, $today, $minDays, $maxDays);
 
-        $availableDays = [];
-        $bookingDates = [];
-        $unionSlotIds = [];
+        // The QR engineer has nothing free in the whole window: offer the diaries of nearby engineers instead
+        if ($isQrScoped && empty($calendar['dates'])) {
+            $nearby = array_values(array_filter(
+                $this->findCoveringEngineers($postcode),
+                fn (array $item) => $item['engineer']->id !== $requestedEngineer->id
+            ));
+            $nearbyCalendar = $this->buildDiaryCalendar($nearby, $today, $minDays, $maxDays);
 
-        for ($i = $minDays; $i <= $maxDays; $i++) {
-            $date = $today->copy()->addDays($i);
-            $dateStr = $date->format('Y-m-d');
-
-            $freeSlotIdsForDay = [];
-            foreach ($covering as $item) {
-                $eng = $item['engineer'];
-                $bookedForDay = $bookedByEngineer[$eng->id][$dateStr] ?? [];
-                $engSlots = $this->getEngineerAvailableSlotIdsForDate($eng, $date, $bookedForDay);
-                $freeSlotIdsForDay = array_merge($freeSlotIdsForDay, $engSlots);
-            }
-
-            $freeSlotIdsForDay = array_values(array_unique($freeSlotIdsForDay));
-
-            if (!empty($freeSlotIdsForDay)) {
-                $daySlotOptions = $this->formatSlotOptions($freeSlotIdsForDay);
-                $orderedIds = array_column($daySlotOptions, 'id');
-                $daySlotLabels = array_map(fn ($id) => self::SLOT_DEFINITIONS[$id]['label'], $orderedIds);
-                $unionSlotIds = array_merge($unionSlotIds, $orderedIds);
-
-                $availableDays[] = [
-                    'id' => $dateStr,
-                    'date' => $dateStr,
-                    'day_name' => $date->format('l'),
-                    'formatted_date' => $date->format('D, j M Y'),
-                    'dayOfWeek' => strtoupper($date->format('D')),
-                    'dayNumber' => $date->format('j'),
-                    'fullDateString' => $date->format('D j M'),
-                    'time_slots' => $daySlotLabels,
-                    'time_slot_options' => $daySlotOptions,
-                ];
-
-                $bookingDates[] = [
-                    'id' => $dateStr,
-                    'dayOfWeek' => strtoupper($date->format('D')),
-                    'dayNumber' => $date->format('j'),
-                    'fullDateString' => $date->format('D j M'),
-                    'time_slots' => $daySlotOptions,
-                    'timeSlots' => $daySlotOptions,
-                ];
+            if (! empty($nearbyCalendar['dates'])) {
+                $covering = $nearby;
+                $calendar = $nearbyCalendar;
+                $isNearbyFallback = true;
             }
         }
 
-        $topLevelSlots = $this->formatSlotOptions(array_values(array_unique($unionSlotIds)));
+        $availableDays = $calendar['slots'];
+        $bookingDates = $calendar['dates'];
+
+        $topLevelSlots = $this->formatSlotOptions($calendar['slot_ids']);
 
         $message = empty($bookingDates)
             ? ($isQrScoped
-                ? 'This engineer currently has no available diary slots in the upcoming booking window. Please contact our support team at ' . \App\Support\Company::phone() . '.'
-                : 'No available engineer diary slots were found for ' . $cleanPostcode . ' in the upcoming booking window.')
-            : 'Coverage confirmed and available slots generated.';
+                ? 'This engineer currently has no available diary slots in the upcoming booking window. Please contact our support team at '.Company::phone().'.'
+                : 'No available engineer diary slots were found for '.$cleanPostcode.' in the upcoming booking window.')
+            : ($isNearbyFallback
+                ? ($requestedEngineer->user?->name ?? 'Your chosen engineer').' is not available in the upcoming booking window. These dates are with another certified MCS engineer near you.'
+                : 'Coverage confirmed and available slots generated.');
 
         return [
             'covered' => true,
             'is_nationwide_dispatch' => false,
             'is_qr_scoped' => $isQrScoped,
+            'is_nearby_fallback' => $isNearbyFallback,
+            // Days the chosen engineer is off or fully booked, shown greyed out on their own booking link
+            'unavailable_dates' => $isQrScoped && ! $isNearbyFallback ? $calendar['unavailable_dates'] : [],
             'postcode' => $cleanPostcode,
             'engineers_count' => count($covering),
             'message' => $message,
