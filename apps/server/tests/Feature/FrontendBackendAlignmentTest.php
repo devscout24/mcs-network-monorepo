@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Engineer;
-use App\Models\EngineerApplication;
-use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class FrontendBackendAlignmentTest extends TestCase
@@ -16,6 +14,7 @@ class FrontendBackendAlignmentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2027-01-05 10:00:00'); // Fixed Tuesday: results must not depend on the weekday CI runs
         $this->seed();
     }
 
@@ -157,7 +156,7 @@ class FrontendBackendAlignmentTest extends TestCase
 
         $user->refresh();
         $this->assertNull($user->onboarding_token);
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('SuperSecret123!', $user->password));
+        $this->assertTrue(Hash::check('SuperSecret123!', $user->password));
     }
 
     public function test_engineer_public_profile_returns_frontend_booking_assigned_engineer_shape(): void
