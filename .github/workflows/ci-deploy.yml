@@ -246,6 +246,8 @@ jobs:
           php artisan storage:link || true
 
       - name: Install Playwright Chromium browser
+        # Run inside packages/e2e so bunx uses the locked Playwright version, not the latest release
+        working-directory: packages/e2e
         run: bunx playwright install --with-deps chromium
 
       - name: Run Fullstack Playwright E2E Suite
