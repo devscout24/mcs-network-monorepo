@@ -23,6 +23,7 @@ class PostcodeListAndQrDiaryAvailabilityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2027-01-05 10:00:00'); // Fixed Tuesday: results must not depend on the weekday CI runs
         $this->seed();
         Cache::flush();
 

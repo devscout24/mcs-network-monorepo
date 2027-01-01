@@ -20,6 +20,7 @@ class Phase1VerificationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2027-01-05 10:00:00'); // Fixed Tuesday: results must not depend on the weekday CI runs
         $this->seed();
     }
 
@@ -51,7 +52,7 @@ class Phase1VerificationTest extends TestCase
     {
         Mail::fake();
 
-        $engineer = \App\Models\Engineer::firstOrFail();
+        $engineer = Engineer::firstOrFail();
 
         $booking = Booking::create([
             'reference' => 'MCS-TEST-DUAL-1',
@@ -128,7 +129,7 @@ class Phase1VerificationTest extends TestCase
         $response = $this->actingAs($admin, 'web')->post("/admin/applications/{$application->id}/approve");
         $response->assertRedirect();
 
-        $engineer = Engineer::whereHas('user', fn($q) => $q->where('email', 'robert.app@example.com'))->first();
+        $engineer = Engineer::whereHas('user', fn ($q) => $q->where('email', 'robert.app@example.com'))->first();
         $this->assertNotNull($engineer);
         $this->assertEquals('robert-applicant', $engineer->slug);
 
